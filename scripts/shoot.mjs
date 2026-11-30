@@ -61,11 +61,11 @@ for (const scheme of ['light', 'dark']) {
   await shot(`desktop-${scheme}-full`, null, true);
   await setup(1280, 900, scheme);
   // 实时演示各阶段
-  await sleep(2500); await shot(`live-${scheme}-run`, '.stage'); await click('#net-stuck'); await sleep(2600); await shot(`live-${scheme}-stuck`, '.stage');
-  await click('#net-error'); await sleep(600); await sleep(600); await shot(`live-${scheme}-error`, '.stage'); await shot(`page-${scheme}-error-top`);
+  await sleep(2500); await shot(`live-${scheme}-run`, '.live'); await click('#net-stuck'); await sleep(2600); await shot(`live-${scheme}-stuck`, '.live');
+  await click('#net-error'); await sleep(600); await sleep(600); await shot(`live-${scheme}-error`, '.live'); await shot(`page-${scheme}-error-top`);
   await click('#net-normal'); await sleep(1200);
-  await click('#size-unknown'); await sleep(1100); await shot(`live-${scheme}-unknown`, '.stage');
-  await click('#net-done'); await sleep(300); await shot(`live-${scheme}-done-mid`, '.stage'); await sleep(2200); await shot(`live-${scheme}-done`, '.stage');
+  await click('#size-unknown'); await sleep(1100); await shot(`live-${scheme}-unknown`, '.live');
+  await click('#net-done'); await sleep(300); await shot(`live-${scheme}-done-mid`, '.live'); await sleep(2200); await shot(`live-${scheme}-done`, '.live');
   // 手机
   await setup(390, 844, scheme, false, true);
   await shot(`mobile-${scheme}-full`, null, true);
@@ -74,8 +74,8 @@ for (const scheme of ['light', 'dark']) {
 }
 // 减少动态
 await setup(1280, 900, 'dark', true);
-await shot('reduced-dark-states', '.matrix');
-await click('#size-unknown'); await click('#net-stuck'); await sleep(2000); await shot('reduced-dark-unknown-stuck', '.stage');
+await shot('reduced-dark-states', '.rows');
+await click('#size-unknown'); await click('#net-stuck'); await sleep(2000); await shot('reduced-dark-unknown-stuck', '.live');
 
 // 计帧：确认动画不卡
 const fps = await evalJs(`new Promise(r=>{let n=0,t0=performance.now();function f(){n++; if(performance.now()-t0<1000) requestAnimationFrame(f); else r(n);} requestAnimationFrame(f);})`);

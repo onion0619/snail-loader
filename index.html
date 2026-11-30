@@ -7,367 +7,226 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap">
 <style>
-  /* 布局：单栏 1120px。首屏 = 大标题 + 擦雾揭示（左）与网络控制、卡片、壳（右）；下面是状态矩阵与用法 */
+  /* 布局：760px 单栏、大量留白；黑白单色，所有分隔只用 1px 细线 */
   :root {
-    --bg: #eceef3;
-    --surface: #f9fafc;
-    --fg: #14151a;
-    --muted: #646774;
-    --line: rgb(20 22 40 / .09);
-    --soft: rgb(20 22 40 / .05);
-    --glow-a: #f6b6d4;
-    --glow-b: #a9cdfb;
-    --glow-c: #b7f0d6;
-    --display: "Bricolage Grotesque", "Geist", ui-sans-serif, system-ui, "PingFang SC", sans-serif;
+    --bg: #fafafa;
+    --fg: #111114;
+    --muted: #77777f;
+    --line: rgb(17 17 20 / .1);
     --sans: "Geist", ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    --snail-display: var(--display);
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #08090c; --surface: #111218; --fg: #eef0f6; --muted: #8f93a3;
-      --line: rgb(255 255 255 / .08); --soft: rgb(255 255 255 / .05);
-      --glow-a: #6b2f5a; --glow-b: #24407a; --glow-c: #1f5b49; color-scheme: dark;
-    }
+    :root:not([data-theme="light"]) { --bg: #0c0c0e; --fg: #f1f1f3; --muted: #8e8e98; --line: rgb(255 255 255 / .1); color-scheme: dark; }
   }
-  :root[data-theme="dark"] {
-    --bg: #08090c; --surface: #111218; --fg: #eef0f6; --muted: #8f93a3;
-    --line: rgb(255 255 255 / .08); --soft: rgb(255 255 255 / .05);
-    --glow-a: #6b2f5a; --glow-b: #24407a; --glow-c: #1f5b49; color-scheme: dark;
-  }
+  :root[data-theme="dark"] { --bg: #0c0c0e; --fg: #f1f1f3; --muted: #8e8e98; --line: rgb(255 255 255 / .1); color-scheme: dark; }
 
   *, *::before, *::after { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  html { background: var(--bg); }
   body {
-    margin: 0; position: relative; overflow-x: hidden;
-    background: var(--bg); color: var(--fg);
-    font: 14px/1.55 var(--sans); -webkit-font-smoothing: antialiased;
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 14px/1.6 var(--sans); -webkit-font-smoothing: antialiased;
     padding-left: max(16px, env(safe-area-inset-left, 0px));
     padding-right: max(16px, env(safe-area-inset-right, 0px));
-    padding-block: 0 72px;
+    padding-block: 0 96px;
   }
-  .glow {
-    position: absolute; top: -220px; left: 0; right: 0; height: 720px;
-    background:
-      radial-gradient(closest-side at 30% 45%, var(--glow-a), transparent),
-      radial-gradient(closest-side at 62% 35%, var(--glow-b), transparent),
-      radial-gradient(closest-side at 50% 70%, var(--glow-c), transparent);
-    filter: blur(60px); opacity: .55; pointer-events: none; z-index: 0;
+  .wrap { max-width: 760px; margin: 0 auto; display: grid; gap: 88px; }
+
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 32px; }
+  .mark { display: flex; align-items: center; gap: 10px; font-weight: 500; letter-spacing: -0.01em; }
+  .mark svg { width: 32px; height: 20px; display: block; color: var(--fg); }
+  .mark .ghost { display: none; }
+  .opts { display: flex; gap: 20px; flex-wrap: wrap; }
+
+  /* 文字按钮组 */
+  .tabs { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
+  .tabs button {
+    font: inherit; font-size: 13px; color: var(--muted); background: none; border: 0; padding: 2px 0; cursor: pointer;
+    border-bottom: 1px solid transparent; transition: color .15s ease, border-color .15s ease;
   }
-  .page-bar { position: fixed; top: env(safe-area-inset-top, 0px); left: 0; right: 0; z-index: 30; }
-  .wrap { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; display: grid; gap: 64px; }
+  .tabs button:hover { color: var(--fg); }
+  .tabs button[aria-pressed="true"] { color: var(--fg); border-bottom-color: var(--fg); }
+  .tabs .sep { width: 1px; height: 12px; background: var(--line); }
+  button:focus-visible { outline: 1.5px solid var(--fg); outline-offset: 3px; border-radius: 2px; }
 
-  header.top { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding-top: 36px; }
-  .mark { display: flex; align-items: center; gap: 10px; font: 700 17px/1 var(--display); letter-spacing: -0.02em; }
-  .mark small { font: 500 11px/1 var(--mono); color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 4px 7px; letter-spacing: 0; }
-  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+  .intro { display: grid; gap: 14px; }
+  h1 { margin: 0; font-size: clamp(30px, 5.4vw, 46px); line-height: 1.12; font-weight: 500; letter-spacing: -0.035em; text-wrap: balance; }
+  .lede { margin: 0; color: var(--muted); font-size: 15px; max-width: 520px; text-wrap: pretty; }
 
-  .seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 999px; background: var(--soft); border: 1px solid var(--line); }
-  .seg button {
-    font: 500 13px/1 var(--sans); color: var(--muted); background: transparent; border: 0;
-    padding: 8px 13px; border-radius: 999px; cursor: pointer; transition: color .15s, background-color .15s;
+  .live { display: grid; gap: 28px; }
+  .hero { --snail-scale: 1.6; }
+  .controls { display: grid; gap: 10px; }
+  .readout { margin: 0; font: 12px/1.6 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+  .readout b { font-weight: 400; color: var(--fg); }
+  .small { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding-top: 24px; border-top: 1px solid var(--line); }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px 0 10px; border-radius: 999px;
+    border: 1px solid var(--line); font-size: 13px; color: var(--fg);
   }
-  .seg button:hover { color: var(--fg); }
-  .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
-  button:focus-visible { outline: 2px solid #7fb5f5; outline-offset: 2px; }
-  .btn { font: 500 13px/1 var(--sans); color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px; cursor: pointer; }
-  .btn:hover { background: var(--soft); }
 
-  .hero { display: grid; gap: 18px; max-width: 820px; }
-  h1 { margin: 0; font: 700 clamp(40px, 7.4vw, 88px)/0.98 var(--display); letter-spacing: -0.045em; text-wrap: balance; }
-  h1 em { font-style: normal; background: linear-gradient(100deg, #e978ad, #6fa8f2 40%, #5ccb9c 70%, #e2b04f); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .lede { margin: 0; color: var(--muted); font-size: 16px; max-width: 600px; text-wrap: pretty; }
+  h2 { margin: 0; font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: .02em; }
+  section { display: grid; gap: 20px; min-width: 0; }
+  .rows { display: grid; border-top: 1px solid var(--line); }
+  .row { display: grid; grid-template-columns: 110px minmax(0, 1fr) 200px; gap: 28px; align-items: center; padding: 26px 0; border-bottom: 1px solid var(--line); }
+  .row .name { display: grid; gap: 3px; }
+  .row .name b { font-weight: 500; font-size: 14px; }
+  .row .name span { font: 11.5px/1.4 var(--mono); color: var(--muted); }
+  .row p { grid-column: 2 / -1; margin: -14px 0 0; font-size: 12.5px; color: var(--muted); text-wrap: pretty; }
 
-  .stage { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-  .side { display: grid; gap: 14px; min-width: 0; }
-  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 18px; display: grid; gap: 16px; }
-  .field { display: grid; gap: 8px; }
-  .field > span { font-size: 12px; color: var(--muted); letter-spacing: .02em; }
-  .readout { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
-  .readout dd { margin: 0; color: var(--fg); font: 12px/1.5 var(--mono); overflow-wrap: anywhere; }
-  .chip { display: inline-flex; align-items: center; gap: 6px; }
-  .chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
-  .chip[data-phase="determinate"] i, .chip[data-phase="indeterminate"] i { background: #6fa8f2; }
-  .chip[data-phase="stalled"] i { background: #e2b04f; }
-  .chip[data-phase="complete"] i { background: #3fbf86; }
-  .chip[data-phase="error"] i { background: #e2525f; }
-  .inline-demo { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  .fake-btn {
-    display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 10px; border-radius: 999px;
-    background: var(--fg); color: var(--bg); font: 500 13px/1 var(--sans); border: 0;
-  }
-  .caption { margin: 0; font-size: 12.5px; color: var(--muted); text-wrap: pretty; }
-
-  h2 { margin: 0; font: 700 clamp(26px, 3.6vw, 40px)/1.05 var(--display); letter-spacing: -0.035em; text-wrap: balance; }
-  .sec-head { display: grid; gap: 8px; max-width: 640px; }
-  .sec-head p { margin: 0; color: var(--muted); font-size: 14.5px; text-wrap: pretty; }
-  section { display: grid; gap: 22px; min-width: 0; }
-
-  .matrix { display: grid; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); overflow: hidden; }
-  .mrow { display: grid; grid-template-columns: 170px minmax(0, 1.25fr) minmax(0, .9fr) minmax(0, 1fr); gap: 20px; align-items: center; padding: 22px 24px; }
-  .mrow + .mrow { border-top: 1px solid var(--line); }
-  .mrow.headrow { padding-block: 12px; font-size: 12px; color: var(--muted); background: var(--soft); }
-  .mrow .name { display: grid; gap: 4px; }
-  .mrow .name b { font: 700 18px/1.1 var(--display); letter-spacing: -0.02em; }
-  .mrow .name span { color: var(--muted); font-size: 12.5px; text-wrap: pretty; }
-  .mrow .name code { font: 11.5px var(--mono); justify-self: start; padding: 2px 6px; border-radius: 6px; background: var(--soft); }
-  .frame { position: relative; height: 104px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); overflow: hidden; }
-  .frame snail-progress { position: absolute; top: 0; left: 0; right: 0; }
-  .frame .ph { position: absolute; left: 16px; right: 16px; top: 44px; display: grid; gap: 8px; }
-  .frame .ph i { display: block; height: 8px; border-radius: 4px; background: var(--soft); }
-  .frame .ph i:nth-child(1) { width: 45%; height: 11px; } .frame .ph i:nth-child(2) { width: 82%; } .frame .ph i:nth-child(3) { width: 62%; }
-
-  .usage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
-  pre { margin: 0; padding: 18px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; font: 12.5px/1.75 var(--mono); overflow-x: auto; min-width: 0; }
+  pre { margin: 0; padding: 0; font: 12.5px/1.8 var(--mono); overflow-x: auto; min-width: 0; }
   pre .c { color: var(--muted); }
-  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
-  table { border-collapse: collapse; width: 100%; min-width: 600px; font-size: 13px; }
-  th, td { text-align: left; padding: 11px 18px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  tr:last-child td { border-bottom: 0; }
-  th { font-weight: 500; font-size: 12px; color: var(--muted); }
-  td code { font: 12px var(--mono); white-space: nowrap; }
-  td:last-child { color: var(--muted); }
+  dl.attrs { margin: 0; display: grid; grid-template-columns: 180px minmax(0, 1fr); border-top: 1px solid var(--line); }
+  dl.attrs dt, dl.attrs dd { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+  dl.attrs dt { font: 12px/1.7 var(--mono); }
+  dl.attrs dd { color: var(--muted); min-width: 0; }
 
-  @media (max-width: 900px) {
-    .stage, .usage { grid-template-columns: minmax(0, 1fr); }
-    .mrow { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 20px 16px; }
-    .mrow.headrow { display: none; }
+  @media (max-width: 640px) {
+    .wrap { gap: 64px; }
+    .hero { --snail-scale: 1.25; }
+    .row { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 22px 0; }
+    .row p { grid-column: auto; margin: -6px 0 0; }
+    dl.attrs { grid-template-columns: minmax(0, 1fr); }
+    dl.attrs dt { border-bottom: 0; padding-bottom: 0; }
   }
 </style>
 <script src="snail-progress.js"></script>
 </head>
 <body>
-<div class="glow" aria-hidden="true"></div>
-<snail-progress class="page-bar" id="pagebar" variant="bar" label="页面加载进度" stall-after="1500" hide-on-complete></snail-progress>
-
 <div class="wrap">
-  <header class="top">
-    <div class="mark"><snail-progress variant="shell" size="26" compact state="complete" aria-hidden="true"></snail-progress>Snail Progress <small>v0.2</small></div>
-    <div class="toolbar">
-      <div class="seg" role="group" aria-label="主题" id="theme">
-        <button type="button" id="theme-system" data-v="system" aria-pressed="true">跟随系统</button>
+  <header>
+    <div class="mark"><span id="mark" aria-hidden="true"></span>snail progress</div>
+    <div class="opts">
+      <div class="tabs" role="group" aria-label="主题" id="theme">
+        <button type="button" id="theme-system" data-v="system" aria-pressed="true">自动</button>
         <button type="button" id="theme-light" data-v="light" aria-pressed="false">浅色</button>
         <button type="button" id="theme-dark" data-v="dark" aria-pressed="false">深色</button>
       </div>
-      <div class="seg" role="group" aria-label="动态效果" id="motion">
-        <button type="button" id="motion-full" data-v="full" aria-pressed="true">完整动效</button>
+      <div class="tabs" role="group" aria-label="动态效果" id="motion">
+        <button type="button" id="motion-full" data-v="full" aria-pressed="true">动效</button>
         <button type="button" id="motion-reduce" data-v="reduce" aria-pressed="false">减少动态</button>
       </div>
     </div>
   </header>
 
-  <div class="hero">
-    <h1>爬过的地方，<em>才算加载好。</em></h1>
-    <p class="lede">把进度交给一只蜗牛。它在屏幕上爬，身后的黏液就是进度；网络卡住，它缩回壳里，螺纹上亮起一道流光；爬到尽头，它收好壳离开。</p>
+  <div class="intro">
+    <h1>进度线走到头，<br>卷成一个壳。</h1>
+    <p class="lede">一根线、一个螺旋、两根触角。身后的线是走过的进度；网络卡住，它收起触角，壳上的螺旋转起来；走完了，它把自己擦掉，只留下一根线。</p>
   </div>
 
-  <section aria-label="实时演示">
-    <div class="stage">
-      <snail-progress id="reveal" variant="reveal" label="dusk-hills.jpg" value="0" stall-after="1500"></snail-progress>
-      <div class="side">
-        <div class="panel">
-          <div class="field">
-            <span id="net-l">模拟网络（页面顶边那只蜗牛也一起）</span>
-            <div class="seg" role="group" aria-labelledby="net-l" id="net">
-              <button type="button" id="net-normal" data-v="normal" aria-pressed="true">正常</button>
-              <button type="button" id="net-slow" data-v="slow" aria-pressed="false">慢速</button>
-              <button type="button" id="net-stuck" data-v="stuck" aria-pressed="false">卡住</button>
-              <button type="button" id="net-error" data-v="error" aria-pressed="false">出错</button>
-              <button type="button" id="net-done" data-v="done" aria-pressed="false">完成</button>
-            </div>
-          </div>
-          <div class="field">
-            <span id="size-l">文件总大小</span>
-            <div class="seg" role="group" aria-labelledby="size-l" id="size">
-              <button type="button" id="size-known" data-v="known" aria-pressed="true">已知</button>
-              <button type="button" id="size-unknown" data-v="unknown" aria-pressed="false">未知（不确定进度）</button>
-            </div>
-          </div>
-          <div><button type="button" class="btn" id="restart">重新开始</button></div>
-          <dl class="readout">
-            <dt>状态</dt><dd><span class="chip" id="phaseChip" data-phase="determinate"><i></i><span id="phaseText">加载中</span></span></dd>
-            <dt>value</dt><dd id="valueOut">0</dd>
-            <dt>读屏</dt><dd id="ariaOut">—</dd>
-          </dl>
-        </div>
-        <snail-progress id="card" label="brand-assets-2026.zip" value="0" stall-after="1500"></snail-progress>
-        <div class="panel">
-          <div class="inline-demo">
-            <snail-progress id="shell" variant="shell" size="52" label="同步相册" value="0" stall-after="1500"></snail-progress>
-            <span class="fake-btn" aria-hidden="true"><snail-progress id="shellBtn" variant="shell" size="20" compact value="0" stall-after="1500"></snail-progress>上传中</span>
-          </div>
-          <p class="caption">壳生长：贝壳像真的那样，从壳顶一圈圈长出来，长满就是 100%。虚线是它最后的样子。</p>
-        </div>
+  <section class="live" aria-label="实时演示">
+    <snail-progress class="hero" id="live" label="brand-assets-2026.zip" value="0" stall-after="1500"></snail-progress>
+    <div class="controls">
+      <div class="tabs" role="group" aria-label="模拟网络" id="net">
+        <button type="button" id="net-normal" data-v="normal" aria-pressed="true">正常</button>
+        <button type="button" id="net-slow" data-v="slow" aria-pressed="false">慢速</button>
+        <button type="button" id="net-stuck" data-v="stuck" aria-pressed="false">卡住</button>
+        <button type="button" id="net-error" data-v="error" aria-pressed="false">出错</button>
+        <button type="button" id="net-done" data-v="done" aria-pressed="false">完成</button>
+        <span class="sep" aria-hidden="true"></span>
+        <span class="tabs" role="group" aria-label="文件大小" id="size">
+          <button type="button" id="size-known" data-v="known" aria-pressed="true">大小已知</button>
+          <button type="button" id="size-unknown" data-v="unknown" aria-pressed="false">大小未知</button>
+        </span>
+        <span class="sep" aria-hidden="true"></span>
+        <button type="button" id="restart">重新开始</button>
       </div>
+      <p class="readout" id="readout">—</p>
+    </div>
+    <div class="small">
+      <snail-progress id="liveSpiral" variant="spiral" size="44" label="同步相册" value="0" stall-after="1500"></snail-progress>
+      <span class="pill" aria-hidden="true"><snail-progress id="liveBtn" variant="spiral" size="26" compact value="0" stall-after="1500"></snail-progress>上传中</span>
     </div>
   </section>
 
   <section aria-labelledby="states-h">
-    <div class="sec-head">
-      <h2 id="states-h">五种状态，三种身材</h2>
-      <p>同一只蜗牛的五种反应。卡住和进度未知都有流光，但卡住时它缩回壳里、光流得更快；出错时壳褪成灰色。</p>
-    </div>
-    <div class="matrix">
-      <div class="mrow headrow" aria-hidden="true"><span>状态</span><span>文件卡片</span><span>壳生长</span><span>页面顶边</span></div>
-      <div class="mrow">
-        <div class="name"><b>确定进度</b><span>虹彩轨迹，前端一道光慢慢流过</span><code>value="45"</code></div>
-        <snail-progress label="季度报告-Q3.pdf" value="45" detail="5.5 MB / 12.2 MB · 剩余约 4 秒" stall-after="0"></snail-progress>
-        <snail-progress variant="shell" size="52" label="同步相册" value="45" detail="已同步 412 张" stall-after="0"></snail-progress>
-        <div class="frame" aria-hidden="true"><snail-progress variant="bar" value="45" stall-after="0"></snail-progress><div class="ph"><i></i><i></i><i></i></div></div>
+    <h2 id="states-h">五种状态</h2>
+    <div class="rows">
+      <div class="row">
+        <div class="name"><b>进行中</b><span>value="45"</span></div>
+        <snail-progress label="季度报告-Q3.pdf" value="45" detail="5.5 / 12.2 MB · 剩余约 4 秒" stall-after="0"></snail-progress>
+        <snail-progress variant="spiral" label="同步相册" value="45" stall-after="0"></snail-progress>
+        <p>身后的线越往后越淡；有一点很轻的反光往前流。小号的螺旋从外往里按进度画。</p>
       </div>
-      <div class="mrow">
-        <div class="name"><b>进度未知</b><span>一段轨迹跟着蜗牛走，螺纹上的光慢慢转</span><code>不写 value</code></div>
+      <div class="row">
+        <div class="name"><b>进度未知</b><span>不写 value</span></div>
         <snail-progress label="正在生成预览" detail="已处理 38 页"></snail-progress>
-        <snail-progress variant="shell" size="52" label="整理中" detail="正在扫描"></snail-progress>
-        <div class="frame" aria-hidden="true"><snail-progress variant="bar"></snail-progress><div class="ph"><i></i><i></i><i></i></div></div>
+        <snail-progress variant="spiral" label="整理中" detail="正在扫描"></snail-progress>
+        <p>一小段线带着蜗牛往前爬，螺旋慢慢转。</p>
       </div>
-      <div class="mrow">
-        <div class="name"><b>卡住 / 缓冲</b><span>缩回壳里，触角收起，螺纹上的光向壳顶流</span><code>state="stalled"</code></div>
+      <div class="row">
+        <div class="name"><b>卡住</b><span>state="stalled"</span></div>
         <snail-progress label="产品演示-final.mov" value="62" state="stalled"></snail-progress>
-        <snail-progress variant="shell" size="52" label="同步相册" value="62" state="stalled"></snail-progress>
-        <div class="frame" aria-hidden="true"><snail-progress variant="bar" value="62" state="stalled"></snail-progress><div class="ph"><i></i><i></i><i></i></div></div>
+        <snail-progress variant="spiral" label="同步相册" value="62" state="stalled"></snail-progress>
+        <p>触角收起，壳上的螺旋转起来。一段时间没有新进度会自动进入这个状态。</p>
       </div>
-      <div class="mrow">
-        <div class="name"><b>完成</b><span>爬到尽头，收进壳里离开，轨迹变成完成色</span><code>state="complete"</code></div>
+      <div class="row">
+        <div class="name"><b>完成</b><span>state="complete"</span></div>
         <snail-progress label="icons-v4.fig" state="complete"></snail-progress>
-        <snail-progress variant="shell" size="52" label="同步相册" state="complete"></snail-progress>
-        <div class="frame" aria-hidden="true"><snail-progress variant="bar" state="complete"></snail-progress><div class="ph"><i></i><i></i><i></i></div></div>
+        <snail-progress variant="spiral" label="同步相册" state="complete"></snail-progress>
+        <p>线条蜗牛把自己擦掉，只剩一根完整的线；小号的螺旋画满后补上身体和触角。</p>
       </div>
-      <div class="mrow">
-        <div class="name"><b>出错</b><span>缩进壳里，壳褪成灰色，给一个“重试”</span><code>state="error"</code></div>
+      <div class="row">
+        <div class="name"><b>出错</b><span>state="error"</span></div>
         <snail-progress label="访谈录音-03.m4a" value="38" state="error"></snail-progress>
-        <snail-progress variant="shell" size="52" label="同步相册" value="38" state="error"></snail-progress>
-        <div class="frame" aria-hidden="true"><snail-progress variant="bar" value="38" state="error"></snail-progress><div class="ph"><i></i><i></i><i></i></div></div>
+        <snail-progress variant="spiral" label="同步相册" value="38" state="error"></snail-progress>
+        <p>线变红，触角收起，给一个“重试”。</p>
       </div>
     </div>
   </section>
 
   <section aria-labelledby="use-h">
-    <div class="sec-head">
-      <h2 id="use-h">放进你的页面</h2>
-      <p>一个 JS 文件，没有依赖。所有形态共用同一套属性。</p>
-    </div>
-    <div class="usage">
+    <h2 id="use-h">用法</h2>
 <pre><span class="c">&lt;script src="snail-progress.js"&gt;&lt;/script&gt;</span>
 
-<span class="c">&lt;!-- 页面顶边 --&gt;</span>
-&lt;snail-progress variant="bar" hide-on-complete&gt;
-&lt;/snail-progress&gt;
+&lt;snail-progress label="brand-assets.zip" value="45"&gt;&lt;/snail-progress&gt;
+&lt;snail-progress variant="spiral" size="24" compact&gt;&lt;/snail-progress&gt;
 
-<span class="c">&lt;!-- 图片擦雾揭示 --&gt;</span>
-&lt;snail-progress variant="reveal" src="photo.jpg"
-  label="photo.jpg" value="30"&gt;&lt;/snail-progress&gt;
-
-<span class="c">&lt;!-- 按钮里的壳 --&gt;</span>
-&lt;snail-progress variant="shell" size="20" compact&gt;
-&lt;/snail-progress&gt;</pre>
-<pre><span class="c">const p = document.querySelector('snail-progress');</span>
-
-p.value = 72;         <span class="c">// 确定进度</span>
-p.value = null;       <span class="c">// 进度未知</span>
-p.state = 'error';    <span class="c">// active | stalled | complete | error</span>
-
-<span class="c">// 2 秒没有新进度会自动进入“卡住”，</span>
-<span class="c">// 新进度一来又自己爬起来</span>
-p.setAttribute('stall-after', '1500');
-
-p.addEventListener('retry', startUpload);
-p.addEventListener('phasechange', (e) =&gt;
-  console.log(e.detail.phase));</pre>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>属性</th><th>默认</th><th>说明</th></tr></thead>
-        <tbody>
-          <tr><td><code>variant</code></td><td><code>card</code></td><td>card 文件卡片 · bar 页面顶边 · shell 壳生长 · reveal 擦雾揭示</td></tr>
-          <tr><td><code>value</code> / <code>max</code></td><td><code>— / 100</code></td><td>不写 value 就是进度未知</td></tr>
-          <tr><td><code>state</code></td><td><code>active</code></td><td>stalled、complete、error；value 到 max 自动完成</td></tr>
-          <tr><td><code>label</code> / <code>detail</code></td><td><code>—</code></td><td>标题与副文字；bar 的 label 只给读屏</td></tr>
-          <tr><td><code>src</code> / <code>ratio</code></td><td><code>— / 3/2</code></td><td>reveal 的图片与宽高比</td></tr>
-          <tr><td><code>size</code> / <code>compact</code></td><td><code>48</code></td><td>shell 的尺寸；compact 只留壳，文字只给读屏</td></tr>
-          <tr><td><code>stall-after</code></td><td><code>2000</code></td><td>多少毫秒没有新进度判定为卡住，0 关闭</td></tr>
-          <tr><td><code>hide-on-complete</code></td><td><code>—</code></td><td>完成后淡出</td></tr>
-          <tr><td><code>motion</code></td><td><code>跟随系统</code></td><td>reduce：不爬、不转、不流动，只用明暗变化</td></tr>
-          <tr><td><code>--snail-film-1…5</code> 等变量</td><td><code>light-dark()</code></td><td>虹彩五色、墨色、成功/错误色，跟随页面 color-scheme</td></tr>
-        </tbody>
-      </table>
-    </div>
+<span class="c">const p = document.querySelector('snail-progress');</span>
+p.value = 72;          <span class="c">// 进行中</span>
+p.value = null;        <span class="c">// 进度未知</span>
+p.state = 'error';     <span class="c">// active | stalled | complete | error</span>
+p.addEventListener('retry', startUpload);</pre>
+    <dl class="attrs">
+      <dt>variant</dt><dd>line（默认）· spiral 小号，只有一只蜗牛</dd>
+      <dt>value / max</dt><dd>不写 value 就是进度未知；value 到 max 自动完成</dd>
+      <dt>state</dt><dd>active · stalled · complete · error</dd>
+      <dt>label / detail</dt><dd>标题与副文字</dd>
+      <dt>stall-after</dt><dd>多少毫秒没有新进度判定为卡住，默认 2000，0 关闭</dd>
+      <dt>size / compact</dt><dd>spiral 的宽度；compact 不显示文字，文字只给读屏</dd>
+      <dt>motion</dt><dd>默认跟随系统；reduce 时不转、不爬，只用明暗</dd>
+      <dt>--snail-scale</dt><dd>线型整体缩放；颜色用 --snail-ink / --snail-line 等变量</dd>
+    </dl>
   </section>
 </div>
 
 <script>
 (() => {
   const $ = (s) => document.querySelector(s);
-  const TAU = Math.PI * 2;
+  $('#mark').innerHTML = SnailProgress.glyph;
 
-  // 演示用图片：程序生成的黄昏山景（不依赖外部图片）
-  function paintArt(W = 1500, H = 1000) {
-    const c = document.createElement('canvas'); c.width = W; c.height = H;
-    const g = c.getContext('2d');
-    const sky = g.createLinearGradient(0, 0, 0, H * 0.7);
-    sky.addColorStop(0, '#1a2246'); sky.addColorStop(0.42, '#575690'); sky.addColorStop(0.78, '#e2978f'); sky.addColorStop(1, '#ffd3a2');
-    g.fillStyle = sky; g.fillRect(0, 0, W, H);
-    const sx = W * 0.66, sy = H * 0.56;
-    const rg = g.createRadialGradient(sx, sy, 0, sx, sy, W * 0.42);
-    rg.addColorStop(0, 'rgba(255,238,205,.95)'); rg.addColorStop(0.07, 'rgba(255,222,176,.8)');
-    rg.addColorStop(0.25, 'rgba(255,170,145,.25)'); rg.addColorStop(1, 'rgba(255,150,140,0)');
-    g.fillStyle = rg; g.fillRect(0, 0, W, H);
-    g.beginPath(); g.arc(sx, sy, W * 0.042, 0, TAU); g.fillStyle = '#fff3da'; g.fill();
-    for (let s = 0; s < 70; s++) { // 星星
-      const x = (s * 9301 + 49297) % 233280 / 233280 * W, y = ((s * 7919 + 1237) % 1000) / 1000 * H * 0.32;
-      g.fillStyle = `rgba(255,255,255,${0.25 + (s % 5) * 0.1})`; g.fillRect(x, y, 2, 2);
-    }
-    const layers = [['#9a7aa6', 0.58, 0.05], ['#66558a', 0.64, 0.07], ['#3e3c6b', 0.71, 0.08], ['#232849', 0.79, 0.1]];
-    layers.forEach(([col, base, amp], k) => {
-      g.beginPath(); g.moveTo(0, H);
-      for (let x = 0; x <= W; x += 8) {
-        const t = x / W;
-        const y = H * (base + amp * (Math.sin(t * 6.1 + k * 1.7) * 0.5 + Math.sin(t * 13.3 + k) * 0.22 + Math.sin(t * 2.2 + k * 2.3) * 0.6) / 1.3);
-        g.lineTo(x, y);
-      }
-      g.lineTo(W, H); g.closePath();
-      const lg = g.createLinearGradient(0, H * (base - amp), 0, H);
-      lg.addColorStop(0, col); lg.addColorStop(1, '#141832');
-      g.fillStyle = lg; g.fill();
-      g.fillStyle = `rgba(255,196,176,${0.1 - k * 0.022})`; g.fillRect(0, 0, W, H);
-    });
-    const ly = H * 0.85;
-    const lk = g.createLinearGradient(0, ly, 0, H);
-    lk.addColorStop(0, '#2b2e58'); lk.addColorStop(1, '#10132a');
-    g.fillStyle = lk; g.fillRect(0, ly, W, H - ly);
-    for (let i = 0; i < 24; i++) {
-      const y = ly + (i / 24) * (H - ly) * 0.92 + 4, w = W * (0.13 - i * 0.004) * (0.7 + ((i * 37) % 10) / 15);
-      g.fillStyle = `rgba(255,214,172,${0.6 - i * 0.022})`; g.fillRect(sx - w / 2 + ((i * 13) % 9 - 4) * 3, y, w, 2.5);
-    }
-    const id = g.getImageData(0, 0, W, H), d = id.data;
-    for (let i = 0; i < d.length; i += 4) { const n = (Math.random() - 0.5) * 12; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
-    g.putImageData(id, 0, 0);
-    return c.toDataURL('image/jpeg', 0.88);
-  }
-  $('#reveal').setAttribute('src', paintArt());
-
-  function seg(id, onPick) {
+  function tabs(id, onPick) {
     const g = $(id);
+    const btns = () => [...g.querySelectorAll(':scope > button')];
     g.addEventListener('click', (e) => {
-      const b = e.target.closest('button'); if (!b) return;
-      g.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      const b = e.target.closest('button');
+      if (!b || b.parentElement !== g || !b.dataset.v) return;
+      btns().forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       onPick(b.dataset.v);
     });
-    return (v) => g.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.v === v)));
+    return (v) => btns().forEach((x) => x.dataset.v && x.setAttribute('aria-pressed', String(x.dataset.v === v)));
   }
-  seg('#theme', (v) => v === 'system' ? document.documentElement.removeAttribute('data-theme') : document.documentElement.setAttribute('data-theme', v));
-  seg('#motion', (v) => document.querySelectorAll('snail-progress').forEach((el) => v === 'reduce' ? el.setAttribute('motion', 'reduce') : el.removeAttribute('motion')));
+  tabs('#theme', (v) => v === 'system' ? document.documentElement.removeAttribute('data-theme') : document.documentElement.setAttribute('data-theme', v));
+  tabs('#motion', (v) => document.querySelectorAll('snail-progress').forEach((el) => v === 'reduce' ? el.setAttribute('motion', 'reduce') : el.removeAttribute('motion')));
 
   // 模拟上传
-  const live = ['#pagebar', '#reveal', '#card', '#shell', '#shellBtn'].map((s) => $(s));
+  const live = ['#live', '#liveSpiral', '#liveBtn'].map((s) => $(s));
   const TOTAL = 24.6;
   let net = 'normal', unknown = false, progress = 0, timer = 0, stuckTimer = 0;
-  const setNet = seg('#net', (v) => go(v));
-  seg('#size', (v) => { unknown = v === 'unknown'; apply(); });
+  const setNet = tabs('#net', (v) => go(v));
+  tabs('#size', (v) => { unknown = v === 'unknown'; apply(); });
   const SPEED = { normal: [0.9, 2.6, 190], slow: [0.15, 0.55, 650] };
   const rand = (a, b) => a + Math.random() * (b - a);
   const mb = (p) => (p / 100 * TOTAL).toFixed(1);
@@ -383,10 +242,8 @@ p.addEventListener('phasechange', (e) =&gt;
       if (unknown && progress < 100) el.removeAttribute('value'); else el.setAttribute('value', progress.toFixed(1));
       el.state = state;
     });
-    const d = detail();
-    $('#card').setAttribute('detail', d);
-    $('#reveal').setAttribute('detail', d);
-    $('#shell').setAttribute('detail', unknown ? `已同步 ${Math.round(progress * 9.2)} 张` : `${Math.round(progress * 9.2)} / 920 张`);
+    $('#live').setAttribute('detail', detail());
+    $('#liveSpiral').setAttribute('detail', unknown ? `已同步 ${Math.round(progress * 9.2)} 张` : `${Math.round(progress * 9.2)} / 920 张`);
     clearTimeout(stuckTimer);
     if (unknown && net === 'stuck' && progress < 100) stuckTimer = setTimeout(() => live.forEach((el) => (el.state = 'stalled')), 1500);
     readout();
@@ -409,19 +266,16 @@ p.addEventListener('phasechange', (e) =&gt;
   $('#restart').addEventListener('click', () => { progress = 0; setNet('normal'); go('normal'); });
   live.forEach((el) => el.addEventListener('retry', () => { setNet('normal'); go('normal'); }));
 
-  const NAMES = { determinate: '在爬', indeterminate: '进度未知', stalled: '卡住 / 缩回壳里', complete: '完成', error: '出错' };
-  const card = $('#card');
+  const NAMES = { determinate: '进行中', indeterminate: '进度未知', stalled: '卡住', complete: '完成', error: '出错' };
+  const hero = $('#live');
   function readout() {
     requestAnimationFrame(() => {
-      const ph = card.phase || 'determinate';
-      $('#phaseChip').dataset.phase = ph;
-      $('#phaseText').textContent = NAMES[ph];
-      $('#valueOut').textContent = card.hasAttribute('value') ? card.getAttribute('value') : 'null';
-      const t = card.shadowRoot.querySelector('[role=progressbar]');
-      $('#ariaOut').textContent = (t.hasAttribute('aria-valuenow') ? '' : '无 valuenow · ') + `“${t.getAttribute('aria-valuetext')}”`;
+      const t = hero.shadowRoot.querySelector('[role=progressbar]');
+      const now = t.hasAttribute('aria-valuenow') ? `aria-valuenow=${t.getAttribute('aria-valuenow')}` : '无 aria-valuenow';
+      $('#readout').innerHTML = `<b>${NAMES[hero.phase || 'determinate']}</b> · ${now} · 读屏：“${t.getAttribute('aria-valuetext')}”`;
     });
   }
-  card.addEventListener('phasechange', readout);
+  hero.addEventListener('phasechange', readout);
   go('normal');
 })();
 </script>
