@@ -76,11 +76,6 @@
   .row .name span { font: 11.5px/1.4 var(--mono); color: var(--muted); }
   .row p { grid-column: 2 / -1; margin: -14px 0 0; font-size: 12.5px; color: var(--muted); text-wrap: pretty; }
 
-  .replay {
-    justify-self: start; font: inherit; font-size: 13px; color: var(--fg); background: none; border: 0; padding: 2px 0; cursor: pointer;
-    text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px;
-  }
-  .replay:hover { text-decoration-color: currentColor; }
   pre { margin: 0; padding: 0; font: 12.5px/1.8 var(--mono); overflow-x: auto; min-width: 0; }
   pre .c { color: var(--muted); }
   dl.attrs { margin: 0; display: grid; grid-template-columns: 180px minmax(0, 1fr); border-top: 1px solid var(--line); }
@@ -118,7 +113,7 @@
 
   <div class="intro">
     <h1>进度线走到头，<br>卷成一个壳。</h1>
-    <p class="lede">一根线、一个螺旋、两根触角。身后的线是走过的进度；网络卡住，它收起触角，壳上的螺旋转起来；走完了，它收起触角，停在线的尽头。</p>
+    <p class="lede">一根线、一个螺旋、两根触角。身后的线是走过的进度；网络卡住，它收起触角，壳上的螺旋转起来；走完了，它不停下，从线的尽头爬出去。</p>
   </div>
 
   <section class="live" aria-label="实时演示">
@@ -143,36 +138,6 @@
     <div class="small">
       <snail-progress id="liveSpiral" variant="spiral" size="44" label="同步相册" value="0" stall-after="1500"></snail-progress>
       <span class="pill" aria-hidden="true"><snail-progress id="liveBtn" variant="spiral" size="26" compact value="0" stall-after="1500"></snail-progress>上传中</span>
-    </div>
-  </section>
-
-  <section aria-labelledby="fin-h">
-    <h2 id="fin-h">结尾方案 · 四选一</h2>
-    <div class="rows">
-      <div class="row fin">
-        <div class="name"><b>A 回到壳里</b><span>finish="home"</span></div>
-        <snail-progress finish="home" label="走完以后，还是一只蜗牛" value="100" stall-after="0"></snail-progress>
-        <button type="button" class="replay">重播</button>
-        <p>走到终点，收起触角和头，壳轻轻往前一靠，就停在线的尽头。完成后的样子仍然是一只蜗牛。</p>
-      </div>
-      <div class="row fin">
-        <div class="name"><b>B 变成对勾</b><span>finish="check"</span></div>
-        <snail-progress finish="check" label="螺旋拉直成对勾" value="100" stall-after="0"></snail-progress>
-        <button type="button" class="replay">重播</button>
-        <p>收起触角和头，壳上的螺旋慢慢拉直，变成一个对勾。</p>
-      </div>
-      <div class="row fin">
-        <div class="name"><b>C 爬出终点</b><span>finish="exit"</span></div>
-        <snail-progress finish="exit" label="不停下，继续往前" value="100" stall-after="0"></snail-progress>
-        <button type="button" class="replay">重播</button>
-        <p>不在终点停下，继续往前爬，从线的尽头爬出去，只留下一根完整的线。</p>
-      </div>
-      <div class="row fin">
-        <div class="name"><b>D 点头淡出</b><span>finish="fade"</span></div>
-        <snail-progress finish="fade" label="点两下头，然后离开" value="100" stall-after="0"></snail-progress>
-        <button type="button" class="replay">重播</button>
-        <p>触角点两下，然后轻轻上浮、淡出，只留下一根完整的线。</p>
-      </div>
     </div>
   </section>
 
@@ -201,7 +166,7 @@
         <div class="name"><b>完成</b><span>state="complete"</span></div>
         <snail-progress label="icons-v4.fig" state="complete"></snail-progress>
         <snail-progress variant="spiral" label="同步相册" state="complete"></snail-progress>
-        <p>结尾动作由 finish 决定，默认是上面的 A：收起触角和头，壳停在线的尽头。小号的螺旋画满后补上身体和触角。</p>
+        <p>到了终点也不停下，继续往前爬，从线的尽头爬出去，只留下一根完整的线。小号的螺旋画满后补上身体和触角。</p>
       </div>
       <div class="row">
         <div class="name"><b>出错</b><span>state="error"</span></div>
@@ -231,7 +196,6 @@ p.addEventListener('retry', startUpload);</pre>
       <dt>label / detail</dt><dd>标题与副文字</dd>
       <dt>stall-after</dt><dd>多少毫秒没有新进度判定为卡住，默认 2000，0 关闭</dd>
       <dt>size / compact</dt><dd>spiral 的宽度；compact 不显示文字，文字只给读屏</dd>
-      <dt>finish</dt><dd>结尾动作：home 回到壳里（默认）· check 变成对勾 · exit 爬出终点 · fade 点头淡出</dd>
       <dt>motion</dt><dd>默认跟随系统；reduce 时不转、不爬，只用明暗</dd>
       <dt>--snail-scale</dt><dd>线型整体缩放；颜色用 --snail-ink / --snail-line 等变量</dd>
     </dl>
@@ -314,18 +278,6 @@ p.addEventListener('retry', startUpload);</pre>
   hero.addEventListener('phasechange', readout);
   go('normal');
 
-  // 结尾方案：从 70% 快速走到 100%，看结尾
-  function replay(el) {
-    clearInterval(el._t);
-    el.state = 'active'; el.value = 70;
-    let v = 70;
-    el._t = setInterval(() => { v = Math.min(100, v + 3); el.value = v; if (v >= 100) clearInterval(el._t); }, 80);
-  }
-  document.querySelectorAll('.row.fin').forEach((row, i) => {
-    const el = row.querySelector('snail-progress');
-    row.querySelector('.replay').addEventListener('click', () => replay(el));
-    setTimeout(() => replay(el), 600 + i * 450);
-  });
 })();
 </script>
 </body>
