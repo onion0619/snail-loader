@@ -5,8 +5,8 @@
  *   - 身后的线 = 已完成的进度（均匀实线，有一道很轻的反光往前流）
  *   - 没有新进度 = 卡住：触角收起，壳上的螺旋开始转（一道缺口沿螺旋流动）
  *   - 进度未知：一小段线带着蜗牛往前爬，螺旋慢慢转
- *   - 完成：触角收起、头贴回线，壳沿着线往回滚、边滚边铺平，最后只剩一根完整的线
- *   - 出错：蜗牛缩进壳里，走过的线原样保留；正前方一个红色断线符号，再往前是虚线，给“重试”
+ *   - 完成：触角收起、头贴回线，壳向尽头滚、边滚边卷紧缩小，收进线头，只剩一根完整的线
+ *   - 出错：线和蜗牛一起褪成灰色，蜗牛缩进壳里、轻轻摇一下；红色只用在文字上，给“重试”
  *
  * variant：
  *   line（默认）  标题 + 百分比 + 一笔蜗牛线 + 状态行
@@ -41,27 +41,28 @@
   for (let i = 1; i < SP.length; i++) SPL[i] = SPL[i - 1] + Math.hypot(SP[i][0] - SP[i - 1][0], SP[i][1] - SP[i - 1][1]);
   const SPIRAL = toD(SP);
 
-  // 完成时的“回缩”：壳沿着线往回滚，边滚边把螺旋铺平在线上（像卷尺收回）。
-  // t=0 是原样，t=1 时整条螺旋都已铺进线里。已铺平的部分和进度线重合，不用画。
-  function rolledD(t) {
-    const L = SPL[SPL.length - 1], s = t * L;
-    let k = 1;
-    while (k < SP.length - 1 && SPL[k] < s) k++;
-    const a = SP[k - 1], b = SP[k], f = clamp01((s - SPL[k - 1]) / (SPL[k] - SPL[k - 1] || 1));
-    const P = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
-    let rot = Math.PI - Math.atan2(b[1] - a[1], b[0] - a[0]);
-    rot = Math.atan2(Math.sin(rot), Math.cos(rot));
-    const w = smooth(clamp01(t / 0.15));          // 开头 15% 从原姿态平滑过渡到“贴着线滚”
-    rot *= w;
-    const C = [P[0] + (SP[0][0] - s - P[0]) * w, P[1] + (18 - P[1]) * w];
-    const c = Math.cos(rot), sn = Math.sin(rot);
-    let d = 'M' + C[0].toFixed(2) + ' ' + C[1].toFixed(2);
-    for (let i = k; i < SP.length; i++) {
-      const dx = SP[i][0] - P[0], dy = SP[i][1] - P[1];
-      d += 'L' + (C[0] + dx * c - dy * sn).toFixed(2) + ' ' + (C[1] + dx * sn + dy * c).toFixed(2);
+  // 完成时的“卷进去”：壳向前滚到线的尽头，边滚边从外圈往里卷紧、缩小，最后收进线头。
+  // e=0 是原样，e=1 时整只壳已经收成线头上的一个点。
+  const SC = [12.5, 10.5], END = [27, 18];
+  function curlD(e) {
+    const L = SPL[SPL.length - 1], s = e * L * 0.92;
+    let k0 = 1;
+    while (k0 < SP.length - 1 && SPL[k0] < s) k0++;
+    const kScale = 1 - 0.6 * e;                    // 整体缩小
+    const phi = e * 2.4;                            // 向前滚动的转角（顺时针）
+    const rVis = (7.2 - 5.7 * (s / L)) * kScale;    // 剩下那段螺旋的外半径
+    const w = smooth(clamp01(e / 0.2));
+    const cx = SC[0] + (END[0] - SC[0]) * e;
+    const cy = SC[1] + (END[1] - 0.75 - rVis - SC[1]) * w;
+    const c = Math.cos(phi), sn = Math.sin(phi);
+    let d = '';
+    for (let i = k0 - 1; i < SP.length; i++) {
+      const dx = (SP[i][0] - SC[0]) * kScale, dy = (SP[i][1] - SC[1]) * kScale;
+      d += (d ? 'L' : 'M') + (cx + dx * c - dy * sn).toFixed(2) + ' ' + (cy + dx * sn + dy * c).toFixed(2);
     }
     return d;
   }
+
   const BODY = 'M0.75 18H20.5C23.5 18 25.5 16.8 26 13.8';
   const TENT = 'M25.4 14Q25.2 11 24.4 8.7M26.3 14.2Q27.6 11.7 29.5 9.9';
   const GLYPH =
@@ -93,7 +94,7 @@
 *,*::before,*::after{box-sizing:border-box}
 .root{--_c:var(--_ink);--p:0;position:relative}
 .root[data-phase=complete]{--_c:var(--_success)}
-.root[data-phase=error]{--_c:var(--_ink)}
+.root[data-phase=error]{--_c:var(--_muted)}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 .head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;min-width:0}
@@ -144,25 +145,15 @@
 
 .root.moving .fill .tent{animation:feel .8s ease-in-out infinite alternate}
 .root[data-phase=stalled] .tent{transform:scale(.35)}
-/* 出错：蜗牛缩进壳里（头和触角收起），走过的线原样保留；正前方一个红色断线符号，再往前是虚线 */
+/* 出错：线和蜗牛一起褪成灰色（仍是实线），蜗牛缩进壳里、轻轻摇一下；红色只用在文字上 */
 .root[data-phase=error] .tent{transform:scale(0)}
-.root[data-phase=error] .fill .body{stroke-dashoffset:26}
-.root[data-phase=error] .solo .shell{stroke:var(--_danger)}
-.break{
-  position:absolute;display:none;width:calc(11px * var(--_s));height:calc(11px * var(--_s));top:calc(11.5px * var(--_s));
-  left:calc((100% - 4px * var(--_s)) * var(--p) / 100 + 3px * var(--_s));
-  fill:none;stroke:var(--_danger);stroke-width:1.5;stroke-linecap:round;overflow:visible;
-}
-.root[data-phase=error] .break{display:block;animation:snap .35s var(--_ease) both}
-.root[data-phase=error] .base{
-  left:calc((100% - 4px * var(--_s)) * var(--p) / 100 + 19px * var(--_s));
-  background:repeating-linear-gradient(90deg,var(--_muted) 0 2px,transparent 2px 6px);opacity:.5;
-}
+.root[data-phase=error] .fill .body{stroke-dashoffset:31}
+.root[data-phase=error] .fill .snail,.root[data-phase=error] .solo .snail{animation:shake .55s var(--_ease) .12s both}
 .root[data-phase=stalled] .fill .shell{stroke-dasharray:72 28;animation:turn 1.15s linear infinite}
 .root[data-phase=indeterminate] .fill .shell{stroke-dasharray:82 18;animation:turn 3.4s linear infinite}
 .root.ind .fill{width:22%;animation:crawl 2.8s var(--_ease) infinite}
 .root.ind:not([data-phase=indeterminate]) .fill{animation-play-state:paused}
-/* 完成：触角收起 → 头低下贴回线 → 壳沿线往回滚、边滚边铺平（JS 逐帧改壳的路径）→ 线补到尽头 */
+/* 完成：触角收起 → 头低下贴回线 → 壳向尽头滚、边滚边卷紧缩小，收进线头（JS 逐帧改壳的路径）→ 线补到尽头 */
 .root.done .fill .tent{transform:scale(0)}
 .root.done .fill .body{stroke-dashoffset:26;opacity:0;transition:stroke-dashoffset .3s var(--_ease) .08s,opacity .15s linear .4s}
 .root.done .trail{right:0;transition-delay:0s,.15s}
@@ -194,7 +185,7 @@
 
 /* ── 减少动态：不转、不流动、不爬，改用透明度 ── */
 .rm .trail::after{display:none}
-.rm .shell,.rm .ghost,.rm .fill,.rm .tent,.rm .break{animation:none!important}
+.rm .shell,.rm .ghost,.rm .fill,.rm .tent,.rm .snail{animation:none!important}
 .rm .shell,.rm .tent,.rm .snail .body{transition:none}
 .rm .trail{transition:background-color .3s,opacity .3s}
 .rm.ind .fill{width:100%}
@@ -209,7 +200,7 @@
 @keyframes glint{to{left:100%}}
 @keyframes feel{from{transform:rotate(-6deg)}to{transform:rotate(5deg)}}
 @keyframes breathe{from{opacity:.3}to{opacity:1}}
-@keyframes snap{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes shake{0%,100%{transform:none}18%{transform:translateX(-2.5px)}36%{transform:translateX(2.5px)}54%{transform:translateX(-1.5px)}72%{transform:translateX(1px)}}
 `;
 
   const TEMPLATE = `
@@ -218,7 +209,6 @@
   <div class="head" part="head"><span class="label" id="label" part="label"></span><span class="pct" part="value" aria-hidden="true"></span></div>
   <div class="track" part="track" role="progressbar" aria-labelledby="label" aria-describedby="status" aria-valuemin="0">
     <div class="base"></div>
-    <svg class="break" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M3.2 11L6 1M7.2 11L10 1"/></svg>
     <div class="lane"><div class="fill"><div class="trail"></div>${GLYPH}</div></div>
   </div>
   <div class="foot" part="foot">
@@ -408,7 +398,7 @@
       }
     }
 
-    // 到达终点：收触角 → 头贴回线 → 壳沿线往回滚、边滚边铺平 → 只剩一根完整的线
+    // 到达终点：收触角 → 头贴回线 → 壳向尽头滚、卷紧、收进线头 → 只剩一根完整的线
     _settled() {
       const el = this._el;
       el.root.classList.remove('moving');
@@ -423,12 +413,12 @@
       if (el.root.classList.contains('done') || this._computePhase() !== 'complete') return;
       el.root.classList.add('done');
       if (this._reduced() || this.getAttribute('variant') === 'spiral') { el.root.classList.add('gone'); return; }
-      const t0 = performance.now(), wait = 260, dur = 900;
+      const t0 = performance.now(), wait = 240, dur = 850;
       const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
       const step = (now) => {
         const t = clamp01((now - t0 - wait) / dur);
         if (t >= 1) { el.root.classList.add('gone'); this._rollRaf = 0; return; }
-        el.roll.setAttribute('d', rolledD(ease(t)));
+        el.roll.setAttribute('d', curlD(ease(t)));
         el.roll.style.opacity = String(1 - smooth(clamp01((t - 0.82) / 0.18)));
         this._rollRaf = requestAnimationFrame(step);
       };
