@@ -63,18 +63,19 @@
   .readout b { font-weight: 400; color: var(--fg); }
   .small { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding-top: 28px; border-top: 1px solid var(--line); }
   .pill {
-    display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px 0 10px; border-radius: 999px;
-    border: 1px solid var(--line); font-size: 13px; color: var(--fg);
+    display: inline-flex; align-items: center; gap: 10px; height: 36px; padding: 0 16px 0 14px; border-radius: 999px;
+    border: 1px solid var(--line); font-size: 13px; line-height: 1; color: var(--fg);
   }
+  .pill snail-progress { margin-top: -2px; }
+  .note { margin: -8px 0 4px; font-size: 13px; color: var(--muted); }
 
   h2 { margin: 0; font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: .02em; }
   section { display: grid; gap: 20px; min-width: 0; }
   .rows { display: grid; border-top: 1px solid var(--line); }
-  .row { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 48px; align-items: start; padding: 36px 0; border-bottom: 1px solid var(--line); }
+  .row { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 48px; align-items: start; padding: 36px 0; border-bottom: 1px solid var(--line); }
   .row .name { display: grid; gap: 6px; align-content: start; }
   .row .name b { font-weight: 500; font-size: 15px; }
   .row .name code { font: 11.5px/1.4 var(--mono); color: var(--muted); }
-  .row .name p { margin: 6px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--muted); text-wrap: pretty; }
   .row .demos { display: grid; gap: 28px; min-width: 0; }
   .row .demos snail-progress[variant="spiral"] { justify-self: start; }
 
@@ -142,35 +143,35 @@
     <h2 id="states-h">五种状态</h2>
     <div class="rows">
       <div class="row">
-        <div class="name"><b>进行中</b><code>value="45"</code><p>身后是一根均匀的实线，有一道很轻的反光往前流；小号的螺旋从外往里按进度画</p></div>
+        <div class="name"><b>进行中</b><code>value="45"</code></div>
         <div class="demos">
           <snail-progress label="季度报告-Q3.pdf" value="45" detail="5.5 / 12.2 MB · 剩余约 4 秒" stall-after="0"></snail-progress>
           <snail-progress variant="spiral" label="同步相册" value="45" detail="已同步 414 张" stall-after="0"></snail-progress>
         </div>
       </div>
       <div class="row">
-        <div class="name"><b>进度未知</b><code>不写 value</code><p>一小段线带着蜗牛匀速往前爬，螺旋慢慢转</p></div>
+        <div class="name"><b>进度未知</b><code>不写 value</code></div>
         <div class="demos">
           <snail-progress label="正在生成预览" detail="已处理 38 页"></snail-progress>
           <snail-progress variant="spiral" label="整理中" detail="正在扫描"></snail-progress>
         </div>
       </div>
       <div class="row">
-        <div class="name"><b>卡住</b><code>state="stalled"</code><p>触角收起，壳上的螺旋转起来；一段时间没有新进度会自动进入这个状态</p></div>
+        <div class="name"><b>卡住</b><code>state="stalled"</code></div>
         <div class="demos">
           <snail-progress label="产品演示-final.mov" value="62" state="stalled"></snail-progress>
           <snail-progress variant="spiral" label="同步相册" value="62" state="stalled"></snail-progress>
         </div>
       </div>
       <div class="row">
-        <div class="name"><b>完成</b><code>state="complete"</code><p>到了终点也不停下，继续往前爬出线的尽头，只留下一根完整的线；小号的螺旋画满后补上身体和触角</p></div>
+        <div class="name"><b>完成</b><code>state="complete"</code></div>
         <div class="demos">
           <snail-progress label="icons-v4.fig" state="complete"></snail-progress>
           <snail-progress variant="spiral" label="同步相册" state="complete"></snail-progress>
         </div>
       </div>
       <div class="row">
-        <div class="name"><b>出错</b><code>state="error"</code><p>线和蜗牛一起褪成灰色，蜗牛缩进壳里、轻轻摇一下头，红色只留给文字</p></div>
+        <div class="name"><b>出错</b><code>state="error"</code></div>
         <div class="demos">
           <snail-progress label="访谈录音-03.m4a" value="38" state="error"></snail-progress>
           <snail-progress variant="spiral" label="同步相册" value="38" state="error"></snail-progress>
@@ -180,7 +181,8 @@
   </section>
 
   <section aria-labelledby="use-h">
-    <h2 id="use-h">用法</h2>
+    <h2 id="use-h">开发接入</h2>
+    <p class="note">给写网页的人看：引入一个文件，写一个标签，用代码改进度</p>
 <pre><span class="c">&lt;script src="snail-progress.js"&gt;&lt;/script&gt;</span>
 
 &lt;snail-progress label="brand-assets.zip" value="45"&gt;&lt;/snail-progress&gt;

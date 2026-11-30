@@ -25,6 +25,7 @@ v0.1（克制线条图标）被嫌“设计感不够、icon 不好看”；v0.2�
 - `index.html`：极简演示页（760px 单栏、黑白、1px 细线分隔）：实时演示 + 模拟网络文字按钮 + 五种状态 + 用法
 - `scripts/build-artifact.sh <输出目录>`：生成发布到 claude.ai Artifact 的版本（去掉文档外壳）
 - `scripts/shoot.mjs <index.html 绝对路径> <输出目录>`：无头 Chrome + CDP 截图（明暗、手机宽度、减少动态、各模拟阶段）
+- `scripts/speed.mjs <index.html 绝对路径>`：测首屏蜗牛速度的均匀度（变异系数、近乎停住的帧数）
 - `docs/screenshots/`：最近一次验收截图（JPG，压缩过）
 
 本地预览：直接用浏览器打开 `index.html` 即可（无构建步骤）。
@@ -35,7 +36,7 @@ v0.1（克制线条图标）被嫌“设计感不够、icon 不好看”；v0.2�
 - 不做页面顶部细条（用户明确不要）。
 - 演示页全站不用句号“。”；不提供“动效 / 减少动态”切换（组件仍自动跟随系统的减少动态设置）；大标题是“蜗牛进度条”。
 - 进度未知时蜗牛匀速慢爬（linear 7s 一趟），不要缓入缓出——中段加速会让人晕、看不清轨迹。
-- 动效只用缓入缓出，不弹跳（进度用临界阻尼弹簧）；任何新动效都要在 `prefers-reduced-motion` / `motion="reduce"` 下有静态或透明度替代。
+- 动效只用缓入缓出，不弹跳；进度用“速度跟随”插值（想要的速度 = 差值 ÷ 0.8 秒，再 0.5 秒低通），进度一块块到达时也近似匀速——不要换回每块都加速刹车的弹簧；任何新动效都要在 `prefers-reduced-motion` / `motion="reduce"` 下有静态或透明度替代。
 - 无障碍：进度语义放在 Shadow DOM 内的 `role="progressbar"` 元素上（不放宿主上，因为 progressbar 的子元素会被当成纯展示，“重试”按钮会读不到）；不确定进度时去掉 `aria-valuenow`。
 - 改完视觉后跑 `scripts/shoot.mjs` 看明暗两套和 390px 宽度，再更新 `docs/screenshots/`（转 JPG 再提交）。
 - Artifact 链接：https://claude.ai/artifact/Y2DZejY9xy1tUdKCmBPg4T（更新时用同一链接重新发布）。

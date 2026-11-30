@@ -314,7 +314,7 @@
         pb.setAttribute('aria-valuetext', msg[phase] ? `${pct}%，${msg[phase]}` : `${pct}%`);
       }
 
-      // 进度：临界阻尼弹簧追目标，速度连续，缓入缓出、不回弹；回退时直接跳，蜗牛不倒着爬
+      // 进度：按平均速度平滑跟随（见 _tick），不回弹；回退时直接跳，蜗牛不倒着爬
       const target = phase === 'complete' ? 100 : ind ? 0 : (v / max) * 100;
       this._target = target;
       if (first || rm || target < this._shown - 0.5) {
@@ -350,13 +350,13 @@
     _tick(now) {
       const dt = this._last ? Math.min((now - this._last) / 1000, 0.05) : 1 / 60;
       this._last = now;
-      const w = 8, before = this._shown - this._target;
-      this._vel += (-w * w * before - 2 * w * this._vel) * dt;
-      this._shown += this._vel * dt;
-      const after = this._shown - this._target;
-      if (before * after < 0 || (Math.abs(after) < 0.03 && Math.abs(this._vel) < 0.3)) {
-        this._shown = this._target; this._vel = 0;
-      }
+      // 速度跟随：想要的速度 = 还差多少 ÷ 0.8 秒；实际速度再用 0.5 秒做低通，
+      // 进度一块一块到达时，蜗牛按平均速度连续地爬，不会每块都加速再刹车
+      const gap = this._target - this._shown;
+      const want = Math.max(0, gap) / 0.8;
+      this._vel += (want - this._vel) * (1 - Math.exp(-dt / 0.5));
+      this._shown = Math.min(this._target, this._shown + this._vel * dt);
+      if (this._target - this._shown < 0.02 && this._vel < 0.6) { this._shown = this._target; this._vel = 0; }
       this._paint();
       if (this._shown === this._target) { this._raf = 0; this._settled(); return; }
       this._raf = requestAnimationFrame(this._tick);
