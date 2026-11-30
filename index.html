@@ -67,7 +67,6 @@
     border: 1px solid var(--line); font-size: 13px; line-height: 1; color: var(--fg);
   }
   .pill snail-progress { margin-top: -2px; }
-  .note { margin: -8px 0 4px; font-size: 13px; color: var(--muted); }
 
   h2 { margin: 0; font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: .02em; }
   section { display: grid; gap: 20px; min-width: 0; }
@@ -182,17 +181,21 @@
 
   <section aria-labelledby="use-h">
     <h2 id="use-h">开发接入</h2>
-    <p class="note">给写网页的人看：引入一个文件，写一个标签，用代码改进度</p>
-<pre><span class="c">&lt;script src="snail-progress.js"&gt;&lt;/script&gt;</span>
+<pre><span class="c">&lt;!-- 1 引入组件文件：蜗牛图形、动效、五种状态都在这一个文件里 --&gt;</span>
+&lt;script src="snail-progress.js"&gt;&lt;/script&gt;
 
+<span class="c">&lt;!-- 2 长条：标题 brand-assets.zip，进度 45% --&gt;</span>
 &lt;snail-progress label="brand-assets.zip" value="45"&gt;&lt;/snail-progress&gt;
+
+<span class="c">&lt;!-- 3 小号：只有一只 24px 宽的蜗牛，不带文字，可以放进按钮 --&gt;</span>
 &lt;snail-progress variant="spiral" size="24" compact&gt;&lt;/snail-progress&gt;
 
-<span class="c">const p = document.querySelector('snail-progress');</span>
-p.value = 72;          <span class="c">// 进行中</span>
+<span class="c">// 4 上传过程中用代码更新进度和状态</span>
+const p = document.querySelector('snail-progress');
+p.value = 72;          <span class="c">// 进行中，蜗牛爬到 72%</span>
 p.value = null;        <span class="c">// 进度未知</span>
-p.state = 'error';     <span class="c">// active | stalled | complete | error</span>
-p.addEventListener('retry', startUpload);</pre>
+p.state = 'error';     <span class="c">// 出错；也可以是 stalled 卡住、complete 完成</span>
+p.addEventListener('retry', startUpload);   <span class="c">// 用户点“重试”时要做的事</span></pre>
     <dl class="attrs">
       <dt>variant</dt><dd>line（默认）· spiral 小号，只有一只蜗牛</dd>
       <dt>value / max</dt><dd>不写 value 就是进度未知；value 到 max 自动完成</dd>
