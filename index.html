@@ -33,7 +33,7 @@
     padding-right: max(16px, env(safe-area-inset-right, 0px));
     padding-block: 0 96px;
   }
-  .wrap { max-width: 760px; margin: 0 auto; display: grid; gap: 88px; }
+  .wrap { max-width: 840px; margin: 0 auto; display: grid; gap: 96px; }
 
   header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 32px; }
   .mark { display: flex; align-items: center; gap: 10px; font-weight: 500; letter-spacing: -0.01em; }
@@ -52,16 +52,16 @@
   .tabs .sep { width: 1px; height: 12px; background: var(--line); }
   button:focus-visible { outline: 1.5px solid var(--fg); outline-offset: 3px; border-radius: 2px; }
 
-  .intro { display: grid; gap: 14px; }
-  h1 { margin: 0; font-size: clamp(30px, 5.4vw, 46px); line-height: 1.12; font-weight: 500; letter-spacing: -0.035em; text-wrap: balance; }
-  .lede { margin: 0; color: var(--muted); font-size: 15px; max-width: 520px; text-wrap: pretty; }
+  .intro { display: grid; gap: 20px; }
+  h1 { margin: 0; font-size: clamp(36px, 7vw, 60px); line-height: 1.05; font-weight: 500; letter-spacing: -0.04em; }
+  .lede { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.75; max-width: 560px; text-wrap: pretty; }
 
   .live { display: grid; gap: 28px; }
   .hero { --snail-scale: 1.6; }
   .controls { display: grid; gap: 10px; }
   .readout { margin: 0; font: 12px/1.6 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
   .readout b { font-weight: 400; color: var(--fg); }
-  .small { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding-top: 24px; border-top: 1px solid var(--line); }
+  .small { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding-top: 28px; border-top: 1px solid var(--line); }
   .pill {
     display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px 0 10px; border-radius: 999px;
     border: 1px solid var(--line); font-size: 13px; color: var(--fg);
@@ -70,11 +70,13 @@
   h2 { margin: 0; font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: .02em; }
   section { display: grid; gap: 20px; min-width: 0; }
   .rows { display: grid; border-top: 1px solid var(--line); }
-  .row { display: grid; grid-template-columns: 110px minmax(0, 1fr) 200px; gap: 28px; align-items: center; padding: 26px 0; border-bottom: 1px solid var(--line); }
-  .row .name { display: grid; gap: 3px; }
-  .row .name b { font-weight: 500; font-size: 14px; }
-  .row .name span { font: 11.5px/1.4 var(--mono); color: var(--muted); }
-  .row p { grid-column: 2 / -1; margin: -14px 0 0; font-size: 12.5px; color: var(--muted); text-wrap: pretty; }
+  .row { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 48px; align-items: start; padding: 36px 0; border-bottom: 1px solid var(--line); }
+  .row .name { display: grid; gap: 6px; align-content: start; }
+  .row .name b { font-weight: 500; font-size: 15px; }
+  .row .name code { font: 11.5px/1.4 var(--mono); color: var(--muted); }
+  .row .name p { margin: 6px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--muted); text-wrap: pretty; }
+  .row .demos { display: grid; gap: 28px; min-width: 0; }
+  .row .demos snail-progress[variant="spiral"] { justify-self: start; }
 
   pre { margin: 0; padding: 0; font: 12.5px/1.8 var(--mono); overflow-x: auto; min-width: 0; }
   pre .c { color: var(--muted); }
@@ -86,8 +88,7 @@
   @media (max-width: 640px) {
     .wrap { gap: 64px; }
     .hero { --snail-scale: 1.25; }
-    .row { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 22px 0; }
-    .row p { grid-column: auto; margin: -6px 0 0; }
+    .row { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 28px 0; }
     dl.attrs { grid-template-columns: minmax(0, 1fr); }
     dl.attrs dt { border-bottom: 0; padding-bottom: 0; }
   }
@@ -104,16 +105,12 @@
         <button type="button" id="theme-light" data-v="light" aria-pressed="false">浅色</button>
         <button type="button" id="theme-dark" data-v="dark" aria-pressed="false">深色</button>
       </div>
-      <div class="tabs" role="group" aria-label="动态效果" id="motion">
-        <button type="button" id="motion-full" data-v="full" aria-pressed="true">动效</button>
-        <button type="button" id="motion-reduce" data-v="reduce" aria-pressed="false">减少动态</button>
-      </div>
     </div>
   </header>
 
   <div class="intro">
-    <h1>进度线走到头，<br>卷成一个壳。</h1>
-    <p class="lede">一根线、一个螺旋、两根触角。身后的线是走过的进度；网络卡住，它收起触角，壳上的螺旋转起来；走完了，它不停下，从线的尽头爬出去。</p>
+    <h1>蜗牛进度条</h1>
+    <p class="lede">一根线、一个螺旋、两根触角<br>身后的线是走过的进度，网络卡住时它收起触角、壳上的螺旋转起来<br>走完了，它从线的尽头爬出去</p>
   </div>
 
   <section class="live" aria-label="实时演示">
@@ -145,34 +142,39 @@
     <h2 id="states-h">五种状态</h2>
     <div class="rows">
       <div class="row">
-        <div class="name"><b>进行中</b><span>value="45"</span></div>
-        <snail-progress label="季度报告-Q3.pdf" value="45" detail="5.5 / 12.2 MB · 剩余约 4 秒" stall-after="0"></snail-progress>
-        <snail-progress variant="spiral" label="同步相册" value="45" stall-after="0"></snail-progress>
-        <p>身后是一根均匀的实线，有一道很轻的反光往前流。小号的螺旋从外往里按进度画。</p>
+        <div class="name"><b>进行中</b><code>value="45"</code><p>身后是一根均匀的实线，有一道很轻的反光往前流；小号的螺旋从外往里按进度画</p></div>
+        <div class="demos">
+          <snail-progress label="季度报告-Q3.pdf" value="45" detail="5.5 / 12.2 MB · 剩余约 4 秒" stall-after="0"></snail-progress>
+          <snail-progress variant="spiral" label="同步相册" value="45" detail="已同步 414 张" stall-after="0"></snail-progress>
+        </div>
       </div>
       <div class="row">
-        <div class="name"><b>进度未知</b><span>不写 value</span></div>
-        <snail-progress label="正在生成预览" detail="已处理 38 页"></snail-progress>
-        <snail-progress variant="spiral" label="整理中" detail="正在扫描"></snail-progress>
-        <p>一小段线带着蜗牛往前爬，螺旋慢慢转。</p>
+        <div class="name"><b>进度未知</b><code>不写 value</code><p>一小段线带着蜗牛匀速往前爬，螺旋慢慢转</p></div>
+        <div class="demos">
+          <snail-progress label="正在生成预览" detail="已处理 38 页"></snail-progress>
+          <snail-progress variant="spiral" label="整理中" detail="正在扫描"></snail-progress>
+        </div>
       </div>
       <div class="row">
-        <div class="name"><b>卡住</b><span>state="stalled"</span></div>
-        <snail-progress label="产品演示-final.mov" value="62" state="stalled"></snail-progress>
-        <snail-progress variant="spiral" label="同步相册" value="62" state="stalled"></snail-progress>
-        <p>触角收起，壳上的螺旋转起来。一段时间没有新进度会自动进入这个状态。</p>
+        <div class="name"><b>卡住</b><code>state="stalled"</code><p>触角收起，壳上的螺旋转起来；一段时间没有新进度会自动进入这个状态</p></div>
+        <div class="demos">
+          <snail-progress label="产品演示-final.mov" value="62" state="stalled"></snail-progress>
+          <snail-progress variant="spiral" label="同步相册" value="62" state="stalled"></snail-progress>
+        </div>
       </div>
       <div class="row">
-        <div class="name"><b>完成</b><span>state="complete"</span></div>
-        <snail-progress label="icons-v4.fig" state="complete"></snail-progress>
-        <snail-progress variant="spiral" label="同步相册" state="complete"></snail-progress>
-        <p>到了终点也不停下，继续往前爬，从线的尽头爬出去，只留下一根完整的线。小号的螺旋画满后补上身体和触角。</p>
+        <div class="name"><b>完成</b><code>state="complete"</code><p>到了终点也不停下，继续往前爬出线的尽头，只留下一根完整的线；小号的螺旋画满后补上身体和触角</p></div>
+        <div class="demos">
+          <snail-progress label="icons-v4.fig" state="complete"></snail-progress>
+          <snail-progress variant="spiral" label="同步相册" state="complete"></snail-progress>
+        </div>
       </div>
       <div class="row">
-        <div class="name"><b>出错</b><span>state="error"</span></div>
-        <snail-progress label="访谈录音-03.m4a" value="38" state="error"></snail-progress>
-        <snail-progress variant="spiral" label="同步相册" value="38" state="error"></snail-progress>
-        <p>线和蜗牛一起褪成灰色，蜗牛缩进壳里、轻轻摇一下头。红色只留给文字。</p>
+        <div class="name"><b>出错</b><code>state="error"</code><p>线和蜗牛一起褪成灰色，蜗牛缩进壳里、轻轻摇一下头，红色只留给文字</p></div>
+        <div class="demos">
+          <snail-progress label="访谈录音-03.m4a" value="38" state="error"></snail-progress>
+          <snail-progress variant="spiral" label="同步相册" value="38" state="error"></snail-progress>
+        </div>
       </div>
     </div>
   </section>
@@ -219,7 +221,6 @@ p.addEventListener('retry', startUpload);</pre>
     return (v) => btns().forEach((x) => x.dataset.v && x.setAttribute('aria-pressed', String(x.dataset.v === v)));
   }
   tabs('#theme', (v) => v === 'system' ? document.documentElement.removeAttribute('data-theme') : document.documentElement.setAttribute('data-theme', v));
-  tabs('#motion', (v) => document.querySelectorAll('snail-progress').forEach((el) => v === 'reduce' ? el.setAttribute('motion', 'reduce') : el.removeAttribute('motion')));
 
   // 模拟上传
   const live = ['#live', '#liveSpiral', '#liveBtn'].map((s) => $(s));

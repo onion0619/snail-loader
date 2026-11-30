@@ -125,7 +125,7 @@
 .root[data-phase=error] .fill .snail,.root[data-phase=error] .solo .snail{animation:shake .55s var(--_ease) .12s both}
 .root[data-phase=stalled] .fill .shell{stroke-dasharray:72 28;animation:turn 1.15s linear infinite}
 .root[data-phase=indeterminate] .fill .shell{stroke-dasharray:82 18;animation:turn 3.4s linear infinite}
-.root.ind .fill{width:22%;animation:crawl 2.8s var(--_ease) infinite}
+.root.ind .fill{width:22%;animation:crawl 7s linear infinite}
 .root.ind:not([data-phase=indeterminate]) .fill{animation-play-state:paused}
 /* ── 完成：不停下，继续往前爬，爬出终点；身后留下一根完整的线 ── */
 .root.gone .fill .snail{opacity:0;transition:opacity .15s linear}
@@ -136,7 +136,7 @@
 
 /* ── spiral：螺旋按进度从外往里画，画满时补上身体和触角 ── */
 .solo{display:none}
-.root[data-variant=spiral]{display:inline-grid;grid-template-columns:auto minmax(0,auto);grid-template-areas:"g h" "g f";column-gap:12px;align-items:center}
+.root[data-variant=spiral]{display:inline-grid;grid-template-columns:auto minmax(0,auto);grid-template-areas:"g h" "g f";column-gap:18px;align-items:center}
 .root[data-variant=spiral] .track{display:none}
 .root[data-variant=spiral] .solo{display:block;grid-area:g}
 .root[data-variant=spiral] .head{grid-area:h;align-self:end;justify-content:flex-start;gap:8px}
