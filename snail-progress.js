@@ -5,7 +5,8 @@
  *   - 身后的线 = 已完成的进度（越往后越淡，像正在变干的黏液）
  *   - 没有新进度 = 卡住：触角收起，壳上的螺旋开始转（一道缺口沿螺旋流动）
  *   - 进度未知：一小段线带着蜗牛往前爬，螺旋慢慢转
- *   - 完成：蜗牛把自己“擦掉”，只留一根完整的线；出错：线变红、触角收起，给“重试”
+ *   - 完成：触角收起、螺旋解开、头缩回线里，整条线补齐变成实线
+ *   - 出错：蜗牛缩进壳里，只有壳是红的；身后的线变淡但保留，前方变成断线，给“重试”
  *
  * variant：
  *   line（默认）  标题 + 百分比 + 一笔蜗牛线 + 状态行
@@ -65,7 +66,7 @@
 *,*::before,*::after{box-sizing:border-box}
 .root{--_c:var(--_ink);--p:0;position:relative}
 .root[data-phase=complete]{--_c:var(--_success)}
-.root[data-phase=error]{--_c:var(--_danger)}
+.root[data-phase=error]{--_c:var(--_ink)}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 .head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;min-width:0}
@@ -78,7 +79,7 @@
 .icon{display:none;flex:none;width:13px;height:13px}.icon svg{display:block;width:100%;height:100%}
 .root[data-phase=complete] .status{color:var(--_success)}
 .root[data-phase=error] .status{color:var(--_danger)}
-.root[data-phase=complete] .icon,.root[data-phase=error] .icon{display:block}
+.root[data-phase=complete] .icon{display:block}
 .retry{
   display:none;flex:none;padding:0;border:0;background:none;color:var(--_ink);cursor:pointer;
   font:inherit;font-size:12.5px;font-weight:500;line-height:22px;
@@ -93,18 +94,20 @@
 .snail{display:block;overflow:visible;color:var(--_c);transition:color .4s var(--_ease),opacity .45s var(--_ease)}
 .snail .ghost{display:none}
 .snail .shell{stroke-dasharray:100 100;stroke-dashoffset:0;transition:stroke-dashoffset .6s var(--_ease)}
-.snail .tent{transform-box:view-box;transform-origin:25.8px 14.2px;transition:transform .35s var(--_ease)}
+.snail .tent{transform-box:view-box;transform-origin:25.8px 14.2px;transition:transform .3s var(--_ease)}
+.snail .body{stroke-dasharray:100 100;stroke-dashoffset:0;transition:stroke-dashoffset .45s var(--_ease),opacity .4s var(--_ease)}
 
 /* ── line ── */
 .track{position:relative;height:calc(22px * var(--_s));margin-top:calc(6px * var(--_s))}
-.base{position:absolute;left:0;right:0;top:calc(17.5px * var(--_s));height:1px;background:var(--_line)}
+.base{position:absolute;left:0;right:calc(4px * var(--_s));top:calc(17.5px * var(--_s));height:1px;background:var(--_line);transition:opacity .3s var(--_ease)}
 .lane{position:absolute;inset:-8px 0 -4px;overflow:hidden;pointer-events:none}
-.fill{position:absolute;left:0;top:8px;height:calc(20px * var(--_s));width:calc(var(--p) * 1%)}
+.fill{position:absolute;left:0;top:8px;height:calc(20px * var(--_s));width:calc((100% - 4px * var(--_s)) * var(--p) / 100)}
 .trail{
   position:absolute;left:0;right:calc(7px * var(--_s));top:calc(17.25px * var(--_s));height:calc(1.5px * var(--_s));
   border-radius:2px;background:var(--_c);overflow:hidden;
-  -webkit-mask-image:linear-gradient(90deg,rgb(0 0 0/.3),#000 65%);mask-image:linear-gradient(90deg,rgb(0 0 0/.3),#000 65%);
-  transition:background-color .4s var(--_ease);
+  -webkit-mask-image:linear-gradient(90deg,rgb(0 0 0/.3),#000 32%,#000);mask-image:linear-gradient(90deg,rgb(0 0 0/.3),#000 32%,#000);
+  -webkit-mask-size:200% 100%;mask-size:200% 100%;-webkit-mask-position:0 0;mask-position:0 0;
+  transition:background-color .4s var(--_ease),opacity .4s var(--_ease),right .45s var(--_ease),-webkit-mask-position .7s var(--_ease),mask-position .7s var(--_ease);
 }
 .trail::after{
   content:"";position:absolute;top:0;bottom:0;left:-48px;width:48px;
@@ -116,14 +119,24 @@
 
 .root.moving .fill .tent{animation:feel .8s ease-in-out infinite alternate}
 .root[data-phase=stalled] .tent{transform:scale(.35)}
+/* 出错：蜗牛缩进壳里（头和触角收起），身后的线变淡但保留，只有壳是红的；前方的路变成断线 */
 .root[data-phase=error] .tent{transform:scale(0)}
+.root[data-phase=error] .trail{opacity:.3}
+.root[data-phase=error] .fill .body{opacity:.3;stroke-dashoffset:26}
+.root[data-phase=error] .shell{stroke:var(--_danger)}
+.root[data-phase=error] .base{
+  left:calc((100% - 4px * var(--_s)) * var(--p) / 100 + 3px * var(--_s));
+  background:repeating-linear-gradient(90deg,var(--_muted) 0 2px,transparent 2px 6px);opacity:.55;
+}
 .root[data-phase=stalled] .fill .shell{stroke-dasharray:72 28;animation:turn 1.15s linear infinite}
 .root[data-phase=indeterminate] .fill .shell{stroke-dasharray:82 18;animation:turn 3.4s linear infinite}
 .root.ind .fill{width:22%;animation:crawl 2.8s var(--_ease) infinite}
 .root.ind:not([data-phase=indeterminate]) .fill{animation-play-state:paused}
-.root.done .fill .shell{stroke-dashoffset:100}
 .root.done .fill .tent{transform:scale(0)}
-.root.done .fill .snail{opacity:0;transition-delay:0s,.3s}
+.root.done .fill .shell{stroke-dashoffset:100;transition-delay:.1s}
+.root.done .fill .body{stroke-dashoffset:100;opacity:0;transition-delay:.35s,.45s}
+.root.done .fill .snail{opacity:0;transition-delay:0s,.7s}
+.root.done .trail{right:0;-webkit-mask-position:100% 0;mask-position:100% 0;transition-delay:0s,0s,.5s,.3s,.3s}
 
 /* ── spiral：螺旋按进度从外往里画，画满时补上身体和触角 ── */
 .solo{display:none}
@@ -134,6 +147,7 @@
 .root[data-variant=spiral] .foot{grid-area:f;align-self:start;margin:0;justify-content:flex-start;min-height:18px}
 .root[data-variant=spiral] .pct{font-size:12.5px}
 .root[data-variant=spiral] .status-text{white-space:normal}
+.root[data-variant=spiral] .foot{flex-wrap:wrap;row-gap:0}
 :host([compact]) .head,:host([compact]) .foot{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 :host([compact]) .root{column-gap:0}
 .solo .snail{width:var(--_size,40px);height:calc(var(--_size,40px) * .625)}
@@ -151,7 +165,8 @@
 /* ── 减少动态：不转、不流动、不爬，改用透明度 ── */
 .rm .trail::after{display:none}
 .rm .shell,.rm .ghost,.rm .fill,.rm .tent{animation:none!important}
-.rm .shell,.rm .tent{transition:none}
+.rm .shell,.rm .tent,.rm .snail .body{transition:none}
+.rm .trail{transition:background-color .3s,opacity .3s}
 .rm.ind .fill{width:100%}
 .rm.ind .fill .snail{opacity:0}
 .rm.ind .trail{-webkit-mask-image:none;mask-image:none;animation:breathe 1.8s ease-in-out infinite alternate}
@@ -273,7 +288,7 @@
 
       const msg = {
         stalled: this.getAttribute('text-stalled') || '网络有点慢，蜗牛停下等一等',
-        error: this.getAttribute('text-error') || '没能加载完，检查网络后再试',
+        error: this.getAttribute('text-error') || '连接中断，没能加载完',
         complete: this.getAttribute('text-complete') || '已完成',
       };
       el.label.textContent = this.getAttribute('label') || '加载进度';
