@@ -43,9 +43,12 @@ async function shot(name, clipSel, full = false) {
     const r = await evalJs(`(() => { const b = document.querySelector(${JSON.stringify(clipSel)}).getBoundingClientRect(); return {x:b.x+scrollX,y:b.y+scrollY,width:b.width,height:b.height}; })()`);
     params.clip = { ...r, scale: 1 }; params.captureBeyondViewport = true;
   } else if (full) {
+    // 视口拉到整页高度，让懒绘制的 canvas（IntersectionObserver）都画出来
     const h = await evalJs('document.documentElement.scrollHeight');
     const w = await evalJs('document.documentElement.clientWidth');
-    params.clip = { x: 0, y: 0, width: w, height: h, scale: 1 }; params.captureBeyondViewport = true;
+    await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 2, mobile: w < 600 });
+    await sleep(900);
+    params.clip = { x: 0, y: 0, width: w, height: h, scale: 1 };
   }
   const r = await send('Page.captureScreenshot', params);
   writeFileSync(join(out, name + '.png'), Buffer.from(r.result.data, 'base64'));
@@ -54,14 +57,15 @@ const click = (sel) => evalJs(`document.querySelector(${JSON.stringify(sel)}).cl
 
 for (const scheme of ['light', 'dark']) {
   await setup(1280, 900, scheme);
+  await sleep(2500); await shot(`desktop-${scheme}-top`);
   await shot(`desktop-${scheme}-full`, null, true);
-  await shot(`desktop-${scheme}-top`);
+  await setup(1280, 900, scheme);
   // 实时演示各阶段
-  await click('#net-stuck'); await sleep(2300); await shot(`live-${scheme}-stuck`, '.live');
-  await click('#net-error'); await sleep(600); await shot(`live-${scheme}-error`, '.live'); await shot(`page-${scheme}-error-top`);
+  await sleep(2500); await shot(`live-${scheme}-run`, '.stage'); await click('#net-stuck'); await sleep(2600); await shot(`live-${scheme}-stuck`, '.stage');
+  await click('#net-error'); await sleep(600); await sleep(600); await shot(`live-${scheme}-error`, '.stage'); await shot(`page-${scheme}-error-top`);
   await click('#net-normal'); await sleep(1200);
-  await click('#size-unknown'); await sleep(1100); await shot(`live-${scheme}-unknown`, '.live');
-  await click('#net-done'); await sleep(300); await shot(`live-${scheme}-done-mid`, '.live'); await sleep(1500); await shot(`live-${scheme}-done`, '.live');
+  await click('#size-unknown'); await sleep(1100); await shot(`live-${scheme}-unknown`, '.stage');
+  await click('#net-done'); await sleep(300); await shot(`live-${scheme}-done-mid`, '.stage'); await sleep(2200); await shot(`live-${scheme}-done`, '.stage');
   // 手机
   await setup(390, 844, scheme, false, true);
   await shot(`mobile-${scheme}-full`, null, true);
@@ -70,8 +74,8 @@ for (const scheme of ['light', 'dark']) {
 }
 // 减少动态
 await setup(1280, 900, 'dark', true);
-await shot('reduced-dark-states', '.states');
-await click('#size-unknown'); await click('#net-stuck'); await sleep(2000); await shot('reduced-dark-unknown-stuck', '.live');
+await shot('reduced-dark-states', '.matrix');
+await click('#size-unknown'); await click('#net-stuck'); await sleep(2000); await shot('reduced-dark-unknown-stuck', '.stage');
 
 // 计帧：确认动画不卡
 const fps = await evalJs(`new Promise(r=>{let n=0,t0=performance.now();function f(){n++; if(performance.now()-t0<1000) requestAnimationFrame(f); else r(n);} requestAnimationFrame(f);})`);
