@@ -23,7 +23,7 @@
 ## 一行引入
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/onion0619/snail-loader@0.3.9/snail-progress.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/onion0619/snail-loader@0.3.10/snail-progress.js"></script>
 ```
 
 也可以下载 [`snail-progress.js`](snail-progress.js) 放进自己的网站，再用 `<script src="snail-progress.js"></script>` 引入
