@@ -55,28 +55,15 @@
   .intro { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 48px; row-gap: 20px; align-items: center; }
   .intro-text { display: grid; gap: 20px; min-width: 0; }
 
-  /* 标题右边的 GitHub 入口：一只蜗牛在线上来回爬，身体和线重合（和进度条同一笔） */
-  .repo { --w: 200px; display: grid; gap: 14px; width: var(--w); color: var(--fg); text-decoration: none; border-radius: 4px; }
+  /* 标题右边的 GitHub 入口：只有一只壳，滚开成一根线把链接带出来，停一会儿再卷回去（路径由脚本逐帧计算） */
+  .repo { display: grid; gap: 12px; justify-items: start; color: var(--fg); text-decoration: none; border-radius: 4px; }
   .repo:focus-visible { outline: 1.5px solid var(--fg); outline-offset: 8px; }
-  .repo-track { position: relative; height: 25px; }
-  .repo-track::before { content: ""; position: absolute; left: 0; right: 0; top: 22px; height: 1px; background: var(--line); transition: background-color .2s ease; }
-  .repo-go { position: absolute; left: 0; top: 0; width: 40px; height: 25px; animation: repo-go 20s linear infinite; }
-  .repo-turn { display: block; width: 40px; height: 25px; animation: repo-turn 20s linear infinite; }
-  .repo-turn svg { display: block; width: 40px; height: 25px; }
-  .repo-turn .ghost { display: none; }
-  .repo-turn .tent { transform-origin: 26px 14px; animation: repo-feel 1.6s ease-in-out infinite alternate; }
-  @keyframes repo-go { 0% { transform: translateX(0); } 45%, 50% { transform: translateX(calc(var(--w) - 40px)); } 95%, 100% { transform: translateX(0); } }
-  @keyframes repo-turn { 0%, 45% { transform: scaleX(1); } 50%, 95% { transform: scaleX(-1); } 100% { transform: scaleX(1); } }
-  @keyframes repo-feel { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
-  .repo-text { display: grid; gap: 2px; }
+  .repo .coil { display: block; overflow: visible; }
+  .repo-text { display: grid; gap: 2px; margin-left: var(--x0, 17px); }
   .repo-title { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; }
   .repo-title svg { width: 12px; height: 12px; transition: transform .2s ease; }
-  .repo-name { font: 12px/1.5 var(--mono); color: var(--muted); }
-  .repo:hover .repo-track::before { background: var(--fg); }
-  .repo:hover .repo-title svg { transform: translate(2px, -2px); }
-  @media (prefers-reduced-motion: reduce) {
-    .repo-go, .repo-turn, .repo-turn .tent { animation: none; }
-  }
+  .repo-name { font: 12px/1.5 var(--mono); color: var(--muted); white-space: nowrap; }
+  .repo:hover .repo-title svg, .repo:focus-visible .repo-title svg { transform: translate(2px, -2px); }
   h1 { margin: 0; font-size: clamp(36px, 7vw, 60px); line-height: 1.05; font-weight: 500; letter-spacing: -0.04em; }
   .lede { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.75; max-width: 560px; text-wrap: pretty; }
 
@@ -132,7 +119,7 @@
       <p class="lede">一根线、一个螺旋、两根触角<br>身后的线是走过的进度，网络卡住时它收起触角、壳上的螺旋转起来<br>走完了，它从线的尽头爬出去</p>
     </div>
     <a class="repo" href="https://github.com/onion0619/snail-loader" target="_blank" rel="noopener">
-      <span class="repo-track" aria-hidden="true"><span class="repo-go"><span class="repo-turn" id="repoSnail"></span></span></span>
+      <svg class="coil" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path/></svg>
       <span class="repo-text">
         <span class="repo-title">GitHub<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg></span>
         <span class="repo-name">onion0619/snail-loader</span>
@@ -211,7 +198,6 @@
 (() => {
   const $ = (s) => document.querySelector(s);
   $('#mark').innerHTML = SnailProgress.glyph;
-  $('#repoSnail').innerHTML = SnailProgress.glyph;
 
   function tabs(id, onPick) {
     const g = $(id);
@@ -282,6 +268,66 @@
   }
   hero.addEventListener('phasechange', readout);
   go('normal');
+
+  // GitHub 入口：等距螺旋（壳）沿地面滚开。已滚开的弧长 u 平铺成线，剩下的螺旋整体旋转平移，
+  // 让 u 处的切线贴平地面、接触点落在线的尽头；文字按 u 一起露出来。循环：卷着 → 滚开 → 停 → 卷回
+  (() => {
+    const a = $('.repo'), svg = a.querySelector('.coil'), path = svg.querySelector('path'), text = a.querySelector('.repo-text');
+    const R = 16, RIN = 1.8, TURNS = 3, SW = 1.5, N = 480;
+    const TH = TURNS * 2 * Math.PI, B = (R - RIN) / TH;
+    const pts = [], cum = [0];
+    for (let i = 0; i <= N; i++) {
+      const th = TH * i / N, r = R - B * th;
+      pts.push([r * Math.cos(th), r * Math.sin(th)]);
+      if (i) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    }
+    const LEN = cum[N], X0 = R + SW, GY = 2 * R + SW + 1, W = Math.ceil(X0 + LEN + SW * 2), H = GY + SW;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('width', W); svg.setAttribute('height', H);
+    a.style.setProperty('--x0', X0 + 'px');
+    const f2 = (v) => Math.round(v * 100) / 100;
+
+    function draw(u) {
+      let lo = 1, hi = N;
+      while (lo < hi) { const m = (lo + hi) >> 1; if (cum[m] < u) lo = m + 1; else hi = m; }
+      const i = lo, seg = cum[i] - cum[i - 1] || 1, k = Math.min(1, Math.max(0, (u - cum[i - 1]) / seg));
+      const px = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k, py = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k;
+      const phi = -Math.atan2(pts[i][1] - pts[i - 1][1], pts[i][0] - pts[i - 1][0]), c = Math.cos(phi), s = Math.sin(phi);
+      const cx = X0 + u;
+      let d = `M${f2(X0)} ${GY}H${f2(cx)}`;
+      for (let j = i; j <= N; j++) {
+        const dx = pts[j][0] - px, dy = pts[j][1] - py;
+        d += `L${f2(cx + c * dx - s * dy)} ${f2(GY - (s * dx + c * dy))}`;
+      }
+      path.setAttribute('d', d);
+      text.style.clipPath = `inset(0 ${f2(Math.max(0, text.offsetWidth - u))}px 0 0)`;
+    }
+
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const PH = [['closed', 1.4], ['opening', 2.8], ['open', 2.6], ['closing', 2.4]];
+    const ease = (x) => 0.5 - 0.5 * Math.cos(Math.PI * x);
+    let ph = 0, t = 0, u = 0, hold = false, last = 0, raf = 0;
+    const cycle = () => { const [n, dur] = PH[ph], p = t / dur; return n === 'closed' ? 0 : n === 'open' ? LEN : n === 'opening' ? LEN * ease(p) : LEN * (1 - ease(p)); };
+    function frame(now) {
+      const dt = Math.min(0.05, last ? (now - last) / 1000 : 0); last = now;
+      if (!hold) { t += dt; while (t >= PH[ph][1]) { t -= PH[ph][1]; ph = (ph + 1) % PH.length; } }
+      const target = hold ? LEN : cycle();
+      u += (target - u) * (1 - Math.exp(-dt / (hold ? 0.2 : 0.05)));
+      draw(u);
+      raf = requestAnimationFrame(frame);
+    }
+    function start() {
+      cancelAnimationFrame(raf); last = 0;
+      if (reduce.matches) { u = LEN; draw(u); return; }
+      raf = requestAnimationFrame(frame);
+    }
+    // 鼠标移上去或键盘聚焦时，滚开并停住；离开后从“停”继续，再卷回去
+    const on = () => { hold = true; };
+    const off = () => { if (!hold) return; hold = false; ph = 2; t = 0; };
+    a.addEventListener('pointerenter', on); a.addEventListener('pointerleave', off);
+    a.addEventListener('focus', on); a.addEventListener('blur', off);
+    reduce.addEventListener('change', start);
+    draw(0); start();
+  })();
 
 })();
 </script>
