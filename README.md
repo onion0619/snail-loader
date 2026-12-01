@@ -6,12 +6,19 @@
 
 在线演示：https://onion0619.github.io/snail-loader/
 
-![浅色](docs/screenshots/desktop-light-full.jpg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/readme-hero-dark.png">
+  <img alt="蜗牛进度条演示页首屏：大标题、GitHub 入口、正在上传的进度条" src="docs/screenshots/readme-hero-light.png">
+</picture>
 
 - 原生 Web Component，单个 js 文件，没有任何依赖
 - 五种状态：进行中、进度未知、卡住（自动判定）、完成、出错（带重试）
 - 跟随页面的浅色 / 深色，跟随系统的减少动态设置
 - 读屏支持：`role="progressbar"`，进度未知时去掉 `aria-valuenow`，状态变化会播报
+
+## 五种状态
+
+<img alt="五种状态：进行中、进度未知、卡住、完成、出错，每种都有长条和小号两种样子" src="docs/screenshots/readme-states-light.png">
 
 ## 一行引入
 

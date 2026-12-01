@@ -27,6 +27,7 @@ v0.1（克制线条图标）被嫌“设计感不够、icon 不好看”；v0.2�
 - `example.html`：给使用者的最小示例页（README 里链接它）
 - `scripts/build-artifact.sh <输出目录>`：生成发布到 claude.ai Artifact 的版本（去掉文档外壳，复制组件）；发布时带上附带文件 `snail-progress.js`，不需要声明任何能力
 - `scripts/shoot.mjs <index.html 绝对路径> <输出目录>`：无头 Chrome + CDP 截图（明暗、手机宽度、减少动态、各模拟阶段）
+- `scripts/readme-shots.mjs`：重新拍 README 用的高清截图（2 倍像素 PNG：首屏浅色 / 深色、五种状态），拍前把进度线反光停在线外；页面有可见改动时一起更新
 - `scripts/speed.mjs <index.html 绝对路径>`：测首屏蜗牛速度的均匀度（变异系数、近乎停住的帧数）
 - `docs/screenshots/`：最近一次验收截图（JPG，压缩过）
 
