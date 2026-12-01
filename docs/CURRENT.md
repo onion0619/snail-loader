@@ -58,3 +58,4 @@
 - **2026-12-01 README 截图换成高清**：`scripts/readme-shots.mjs` 拍 2 倍像素 PNG（1904px 宽）：首屏浅色 / 深色（GitHub 入口展开、进度四成多时）和五种状态。README 用 `<picture>` 按 GitHub 的明暗主题显示对应首屏图，下面再放五种状态图。原来的 `desktop-light-full.jpg` 是旧版验收截图，README 不再引用。
 - **2026-12-01 删掉旧截图**：`docs/screenshots/` 里 9 张旧版验收截图（JPG）已删除，只留 README 用的 3 张高清 PNG。上文提到的 `finish-sequence.jpg`、`finish-exit.jpg` 等只能在 git 历史里找到。
 - **2026-12-01 自定义域名**：演示页绑定 https://snail.oniontnd.com/ 。Cloudflare 加了 `snail` CNAME → `onion0619.github.io`（仅 DNS），GitHub Pages 设置自定义域名并在仓库根目录放 `CNAME`。仓库首页链接、README 都已换成新域名。
+- **2026-12-01 GitHub 域名验证**：在 GitHub 账号设置 → Pages 里验证了 `oniontnd.com`（状态 Verified），Cloudflare 加了 TXT `_github-pages-challenge-onion0619`。作用：别的 GitHub 账号不能把 oniontnd.com 下的子域名绑到自己的 Pages 上。这条 TXT 记录要保留。
