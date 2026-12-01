@@ -1,0 +1,135 @@
+// 运镜：每个参数一条关键帧曲线（单调三次插值，不过冲，速度连续），再叠一层手持抖动。
+// 机位用「看向屏幕上的哪一点 + 距离 + 方位角 + 仰角 + 横滚」描述；屏幕坐标是网页 CSS px（1440×900），z 轴朝向观众。
+// 镜头可以跟随蜗牛：目标点 = 关键帧给的点 与 蜗牛位置（平滑后）按 w 混合。
+(function () {
+const KEYS = {
+  // 跟随蜗牛的权重、相对蜗牛的偏移
+  w:    [[0, 1], [12.3, 1], [13.5, 0], [17.7, 0]],
+  ox:   [[0, 4], [2.4, 8], [3.6, 6], [5.8, 10], [6.6, 2], [8.4, 2], [9.7, 70], [12.3, 62]],
+  oy:   [[0, -3], [2.4, -2], [3.6, -6], [5.8, -6], [6.6, -2], [8.4, -2], [9.7, 6], [12.4, 2]],
+  // 不跟随时看向的点（片尾：线尽头 → 右上角的壳 → 整个首屏）
+  tx:   [[0, 1110], [12.3, 1110], [14.8, 1086], [15.4, 1082], [17.0, 712], [17.7, 714]],
+  ty:   [[0, 458], [12.3, 458], [14.8, 236], [15.4, 236], [17.0, 300], [17.7, 300]],
+  d:    [[0, 62], [2.4, 104], [3.6, 205], [5.6, 228], [6.6, 88], [8.3, 84], [9.7, 185], [12.3, 215], [14.8, 166], [15.4, 172], [17.0, 700], [17.7, 708]],
+  az:   [[0, -25], [2.4, -6], [3.6, 6], [5.6, 12], [6.6, 12], [8.3, 8], [9.7, -58], [12.3, -36], [14.8, -12], [15.4, -6], [17.0, 0], [17.7, 0]],
+  el:   [[0, 74], [2.4, 62], [3.6, 26], [5.6, 30], [6.6, 84], [8.3, 86], [9.7, 40], [12.3, 48], [14.8, 72], [15.4, 74], [17.0, 86], [17.7, 86]],
+  roll: [[0, -6], [2.4, -2], [3.6, 1], [5.6, 2.5], [6.6, 1], [8.3, 0], [9.7, -8], [12.3, -4], [14.8, 3], [15.4, 2], [17.0, 0.5], [17.7, 0.5]],
+  fov:  [[0, 62], [2.4, 62], [3.6, 44], [5.6, 44], [6.6, 62], [8.3, 62], [9.7, 56], [12.3, 56], [14.8, 60], [17.0, 62], [17.7, 62]],
+  // 光圈（弥散圆强度）、子像素/摩尔纹可见度、手持抖动幅度（度）、对焦倍数（自动对焦找焦）、对焦点在蜗牛上的权重
+  K:    [[0, 30], [2.4, 26], [3.6, 22], [5.6, 22], [6.6, 26], [8.3, 26], [9.7, 14], [12.3, 14], [14.8, 12], [15.4, 12], [17.0, 3], [17.7, 3]],
+  sub:  [[0, 1], [2.4, 1], [3.6, 0.85], [5.6, 0.85], [6.6, 0.85], [8.3, 0.85], [9.7, 0.7], [12.3, 0.7], [14.8, 0.8], [15.4, 0.8], [17.0, 0.3], [17.7, 0.3]],
+  shake:[[0, 0.16], [2.4, 0.2], [3.6, 0.3], [5.6, 0.3], [6.6, 0.07], [8.3, 0.06], [9.7, 0.35], [12.3, 0.35], [14.8, 0.15], [17.0, 0.1], [17.7, 0.1]],
+  fmul: [[0, 1.5], [0.45, 1.5], [0.85, 0.965], [1.2, 1], [3.5, 1], [3.8, 1.07], [4.2, 1], [16.9, 1], [17.15, 0.95], [17.45, 1]],
+  fw:   [[0, 1], [12.8, 1], [13.6, 0], [17.7, 0]],
+  exposure: [[0, 1.0], [17.5, 1.0]],
+};
+
+// 单调三次（Fritsch–Carlson）：经过每个关键帧、不过冲、一阶导连续
+function curve(pts) {
+  const n = pts.length, x = pts.map((p) => p[0]), y = pts.map((p) => p[1]);
+  if (n === 1) return () => y[0];
+  const d = [], m = new Array(n);
+  for (let i = 0; i < n - 1; i++) d.push((y[i + 1] - y[i]) / (x[i + 1] - x[i]));
+  m[0] = 0; m[n - 1] = 0;                      // 起止都静止
+  for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+  for (let i = 0; i < n - 1; i++) {
+    if (d[i] === 0) { m[i] = 0; m[i + 1] = 0; continue; }
+    const a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b;
+    if (s > 9) { const k = 3 / Math.sqrt(s); m[i] = k * a * d[i]; m[i + 1] = k * b * d[i]; }
+  }
+  return (t) => {
+    if (t <= x[0]) return y[0];
+    if (t >= x[n - 1]) return y[n - 1];
+    let i = 0; while (t > x[i + 1]) i++;
+    const h = x[i + 1] - x[i], u = (t - x[i]) / h, u2 = u * u, u3 = u2 * u;
+    return (2 * u3 - 3 * u2 + 1) * y[i] + (u3 - 2 * u2 + u) * h * m[i] + (-2 * u3 + 3 * u2) * y[i + 1] + (u3 - u2) * h * m[i + 1];
+  };
+}
+const C = {}; for (const k in KEYS) C[k] = curve(KEYS[k]);
+
+let meta = null, snailX = null, t0 = 0;
+function setMeta(m) {
+  meta = m; t0 = m.frames[0].film;
+  // 蜗牛壳中心的 x（CSS px），轻度平滑当作摄影师的跟拍反应
+  const raw = m.frames.map((f) => f.snail[0] + f.snail[2] * 0.39);
+  const R = 9, sm = raw.map((_, i) => { let a = 0, w = 0; for (let k = -R; k <= R; k++) { const j = Math.min(raw.length - 1, Math.max(0, i + k)); const g = Math.exp(-(k * k) / (2 * 4.5 * 4.5)); a += raw[j] * g; w += g; } return a / w; });
+  snailX = { raw, sm };
+}
+const SNAIL_Y = 441.14 + 32 * 10.5 / 20;
+function sample(arr, t) {
+  const f = (t - t0) * meta.FPS, i = Math.max(0, Math.min(arr.length - 2, Math.floor(f))), u = Math.max(0, Math.min(1, f - i));
+  return arr[i] * (1 - u) + arr[i + 1] * u;
+}
+function footIndex(t) { return Math.max(0, Math.min(meta.frames.length - 1, Math.round((t - t0) * meta.FPS))); }
+
+// 手持：几条不成倍数的正弦叠加（确定性，不用随机数）
+function hand(t, seed) {
+  const f = [0.23, 0.41, 0.67, 1.13, 1.71], p = [0.3, 1.7, 2.9, 4.1, 5.3];
+  let s = 0; for (let i = 0; i < 5; i++) s += Math.sin(6.2832 * f[i] * t + p[i] * (1 + seed)) / (1 + i * 0.6);
+  return s / 2.2;
+}
+const rad = (a) => a * Math.PI / 180;
+const norm = (v) => { const l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; };
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const W = 1920, H = 1080;
+
+function at(t) {
+  const v = {}; for (const k in C) v[k] = C[k](t);
+  const sx = sample(snailX.sm, t), sxRaw = sample(snailX.raw, t);
+  const tx = v.w * (sx + v.ox) + (1 - v.w) * v.tx;
+  const ty = v.w * (SNAIL_Y + v.oy) + (1 - v.w) * v.ty;
+  const sh = v.shake;
+  const az = v.az + hand(t, 0.0) * sh * 3.0, el = v.el + hand(t + 3.1, 1.3) * sh * 2.0, roll = v.roll + hand(t + 7.7, 2.1) * sh * 1.6;
+  const dd = v.d * (1 + hand(t + 11.3, 0.7) * sh * 0.02);
+  const h = [Math.sin(rad(az)), Math.cos(rad(az))];
+  const ce = Math.cos(rad(el)), se = Math.sin(rad(el));
+  const T = [tx + hand(t + 5.5, 3.3) * sh * 0.8, ty + hand(t + 9.2, 4.4) * sh * 0.8, 0];
+  const Cpos = [T[0] + dd * ce * h[0], T[1] + dd * ce * h[1], dd * se];
+  const F = norm([T[0] - Cpos[0], T[1] - Cpos[1], -Cpos[2]]);
+  let U = norm([-h[0] * se, -h[1] * se, ce]);
+  let R = norm(cross(U, F));
+  const cr = Math.cos(rad(roll)), sr = Math.sin(rad(roll));
+  const R2 = [R[0] * cr + U[0] * sr, R[1] * cr + U[1] * sr, R[2] * cr + U[2] * sr];
+  const U2 = [U[0] * cr - R[0] * sr, U[1] * cr - R[1] * sr, U[2] * cr - R[2] * sr];
+  const focal = (W / 2) / Math.tan(rad(v.fov) / 2);
+  // 对焦点：蜗牛壳（实际位置）或镜头目标点
+  const fp = [v.fw * sxRaw + (1 - v.fw) * tx, v.fw * SNAIL_Y + (1 - v.fw) * ty, 0];
+  const focus = Math.hypot(fp[0] - Cpos[0], fp[1] - Cpos[1], fp[2] - Cpos[2]) * v.fmul;
+  return { C: Cpos, R: R2, U: U2, F, focal, focus, aperture: v.K, sub: v.sub, exposure: v.exposure, T };
+}
+
+// 输出像素 → 屏幕平面上的点（CSS px）；看不到平面返回 null
+function ray(c, px, py) {
+  const q = [px - W / 2, py - H / 2];
+  const d = norm([c.F[0] * c.focal + q[0] * c.R[0] - q[1] * c.U[0], c.F[1] * c.focal + q[0] * c.R[1] - q[1] * c.U[1], c.F[2] * c.focal + q[0] * c.R[2] - q[1] * c.U[2]]);
+  if (d[2] >= -1e-4) return null;
+  const s = -c.C[2] / d[2];
+  return [c.C[0] + s * d[0], c.C[1] + s * d[1]];
+}
+// 画面边缘离屏幕边界还有多少 CSS px（负数 = 拍到了屏幕外面）
+function coverage(t) {
+  const c = at(t); let worst = Infinity;
+  for (let i = 0; i <= 16; i++) for (const [px, py] of [[i / 16 * W, 0], [i / 16 * W, H], [0, i / 16 * H], [W, i / 16 * H]]) {
+    const P = ray(c, px * 1.04 - W * 0.02, py * 1.04 - H * 0.02);
+    if (!P) return -9999;
+    worst = Math.min(worst, P[0], P[1], 1440 - P[0], 900 - P[1]);
+  }
+  return worst;
+}
+// 运动模糊取样数：快门内画面上最大的位移 / 2px
+function project(c, P) {
+  const v = [P[0] - c.C[0], P[1] - c.C[1], -c.C[2]];
+  const z = v[0] * c.F[0] + v[1] * c.F[1] + v[2] * c.F[2];
+  return [W / 2 + c.focal * (v[0] * c.R[0] + v[1] * c.R[1] + v[2] * c.R[2]) / z, H / 2 - c.focal * (v[0] * c.U[0] + v[1] * c.U[1] + v[2] * c.U[2]) / z];
+}
+function samplesFor(t, shutter) {
+  const a = at(t - shutter / 2), b = at(t + shutter / 2);
+  let far = 0;
+  for (const [px, py] of [[W / 2, H / 2], [0, 0], [W, 0], [0, H], [W, H]]) {
+    const P = ray(a, px, py); if (!P) continue;
+    const q = project(b, P); far = Math.max(far, Math.hypot(q[0] - px, q[1] - py));
+  }
+  return Math.max(1, Math.min(32, Math.ceil(far / 2.0)));
+}
+window.CAM = { at, setMeta, footIndex, coverage, samplesFor, project, ray, KEYS, get meta() { return meta; } };
+})();

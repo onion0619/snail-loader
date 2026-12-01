@@ -23,6 +23,7 @@ v0.1（克制线条图标）被嫌“设计感不够、icon 不好看”；v0.2�
 ## 结构
 - `snail-progress.js`：组件本体（Shadow DOM + 内联 SVG，样式内联，单文件可直接复制使用）；两种形态 `line`（默认）/ `spiral`。蜗牛字形在 32×20 网格、线宽 1.5，壳是代码生成的等距螺旋
 - `icons/`：网站图标（`favicon.svg` 跟随浅色 / 深色，`favicon-32.png`、`favicon-16.png` 给不支持 SVG 图标的浏览器，`apple-touch-icon.png` 180px 带底色），由 `scripts/make-icons.mjs` 生成；图标用的螺旋比组件里的稀一些（1.7 圈、圈距 3.5），16px 下才不糊
+- `film/`：宣传片「手机拍屏幕」。`record.mjs` 用虚拟时钟逐帧录网站（1440×900、2 倍像素、60fps，带每帧蜗牛位置）→ `footage/`；`film.html` + `camera.js` 是 WebGL 渲染器：把录像当成 2880×1800 物理像素的显示器，按 RGB 子像素逐点取样（缩小时自然出现摩尔纹）、景深、运动模糊、镜头畸变 / 色差 / 噪点；`render.mjs` 出片（`--check` 检查是否拍到屏幕外、`--motion` 看运镜速度曲线、`--stills` 出关键帧）；`sound.py` 合成声音（用 `film/.venv` 里的 scipy）。`footage/`、`frames/`、`out/`、`.venv/` 不进 Git
 - `README.md`：给公开仓库访客看的说明（一行引入、用法、属性）
 - `index.html`：极简演示页（840px 单栏、黑白、1px 细线分隔）：实时演示 + 模拟网络文字按钮 + 五种状态（2026-12-01 起不放开发接入，用法只写在 README）
 - `example.html`：给使用者的最小示例页（README 里链接它）

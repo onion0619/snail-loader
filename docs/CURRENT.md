@@ -60,3 +60,4 @@
 - **2026-12-01 自定义域名**：演示页绑定 https://snail.oniontnd.com/ 。Cloudflare 加了 `snail` CNAME → `onion0619.github.io`（仅 DNS），GitHub Pages 设置自定义域名并在仓库根目录放 `CNAME`。仓库首页链接、README 都已换成新域名。
 - **2026-12-01 GitHub 域名验证**：在 GitHub 账号设置 → Pages 里验证了 `oniontnd.com`（状态 Verified），Cloudflare 加了 TXT `_github-pages-challenge-onion0619`。作用：别的 GitHub 账号不能把 oniontnd.com 下的子域名绑到自己的 Pages 上。这条 TXT 记录要保留。
 - **2026-12-01 网站图标**：加了蜗牛 favicon（和组件同一个字形，线条加粗、螺旋放稀以适应 16px），SVG 版跟随系统浅色 / 深色，另有 32 / 16px PNG 和 180px 苹果触控图标。`scripts/make-icons.mjs` 可重新生成。
+- **2026-12-01 宣传片草稿**（用户：像拿手机拍电脑屏幕，画面只有网站内容，丝滑运镜、独特视角、摩尔纹质感）：17.6 秒 16:9，1080p30 草稿 `film/out/snail-film-draft.mp4`（未提交，体积大）。分镜：微距对焦到蜗牛壳（能看到子像素）→ 贴着屏幕低角度侧面跟拍 → 卡住时正面特写、音乐全停 → 恢复后从身后追拍 → 走完爬出线尽头，镜头升到右上角看壳滚开露出 GitHub → 拉远到首屏收尾。声音全部合成（房间底噪 + 玻璃音色旋律 + 风声），响度 −16 LUFS。还没做：用户确认、60fps / 4K 成片。

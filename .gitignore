@@ -1,2 +1,6 @@
 .DS_Store
 node_modules/
+film/footage/
+film/out/
+film/frames/
+film/.venv/
