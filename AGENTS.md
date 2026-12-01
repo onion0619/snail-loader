@@ -43,7 +43,7 @@ v0.1（克制线条图标）被嫌“设计感不够、icon 不好看”；v0.2�
 - 无障碍：进度语义放在 Shadow DOM 内的 `role="progressbar"` 元素上（不放宿主上，因为 progressbar 的子元素会被当成纯展示，“重试”按钮会读不到）；不确定进度时去掉 `aria-valuenow`。
 - 改完视觉后跑 `scripts/shoot.mjs`（输出到临时目录）看明暗两套和 390px 宽度；页面有可见改动时再跑 `scripts/readme-shots.mjs` 更新 README 截图。
 - Artifact 链接：https://claude.ai/artifact/Y2DZejY9xy1tUdKCmBPg4T（更新时用同一链接重新发布）。
-- **在线演示（GitHub Pages）**：https://onion0619.github.io/snail-loader/ ，从 `main` 分支根目录发布（`index.html` + `snail-progress.js`，`.nojekyll` 跳过 Jekyll）；推送 `main` 后自动更新。
+- **在线演示（GitHub Pages）**：https://snail.oniontnd.com/ （自定义域名，根目录 `CNAME` 文件；DNS 在 Cloudflare：`snail` CNAME → `onion0619.github.io`，必须“仅 DNS”不走代理，否则 GitHub 发不了证书；旧地址 onion0619.github.io/snail-loader/ 会自动跳转），从 `main` 分支根目录发布（`index.html` + `snail-progress.js`，`.nojekyll` 跳过 Jekyll）；推送 `main` 后自动更新。
 - **公开仓库**：https://github.com/onion0619/snail-loader（公开，默认分支 `main`）。别人用 jsDelivr 一行引用：`https://cdn.jsdelivr.net/gh/onion0619/snail-loader@0.3.9/snail-progress.js`。
 - **发新版本**：改了 `snail-progress.js` 后，在 `main` 上打新标签（如 `v0.3.10`）并推送标签，再把 README 里的版本号改掉；已发布的标签不要移动或删除（别人的网站钉在那个版本上）。推送仍要用户说“提交/同步到仓库”。
 

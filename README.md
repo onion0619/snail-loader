@@ -4,7 +4,7 @@
 
 网络卡住时，蜗牛收起触角，壳上的螺旋转起来；走完了，它从线的尽头爬出去
 
-在线演示：https://onion0619.github.io/snail-loader/
+在线演示：https://snail.oniontnd.com/
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/readme-hero-dark.png">
