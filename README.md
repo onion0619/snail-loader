@@ -58,3 +58,7 @@ p.addEventListener('retry', startUpload);   // 用户点“重试”时要做的
 ## 浏览器
 
 用到了 CSS `light-dark()`，需要 Chrome 123+、Safari 17.5+、Firefox 120+ 这一代较新的浏览器；目前只在 Chrome 里完整测过
+
+## 许可证
+
+[MIT](LICENSE)：可以免费用在个人或商业项目里，也可以修改、再发布，保留版权声明即可
