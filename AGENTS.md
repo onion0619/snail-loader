@@ -22,6 +22,7 @@ v0.1（克制线条图标）被嫌“设计感不够、icon 不好看”；v0.2�
 
 ## 结构
 - `snail-progress.js`：组件本体（Shadow DOM + 内联 SVG，样式内联，单文件可直接复制使用）；两种形态 `line`（默认）/ `spiral`。蜗牛字形在 32×20 网格、线宽 1.5，壳是代码生成的等距螺旋
+- `README.md`：给公开仓库访客看的说明（一行引入、用法、属性）
 - `index.html`：极简演示页（840px 单栏、黑白、1px 细线分隔）：实时演示 + 模拟网络文字按钮 + 五种状态 + 开发接入（下载组件包 / 复制组件代码）
 - `example.html`：给使用者的最小示例页，点“下载组件包”时和 `snail-progress.js` 一起在浏览器里现场打成 `snail-progress.zip`
 - `scripts/build-artifact.sh <输出目录>`：生成发布到 claude.ai Artifact 的版本（去掉文档外壳，复制组件和示例页）；发布时要带上 `snail-progress.js` 和 `example.html` 两个附带文件，并声明 `downloads` 能力（Artifact 不能附带 zip）
@@ -41,3 +42,5 @@ v0.1（克制线条图标）被嫌“设计感不够、icon 不好看”；v0.2�
 - 无障碍：进度语义放在 Shadow DOM 内的 `role="progressbar"` 元素上（不放宿主上，因为 progressbar 的子元素会被当成纯展示，“重试”按钮会读不到）；不确定进度时去掉 `aria-valuenow`。
 - 改完视觉后跑 `scripts/shoot.mjs` 看明暗两套和 390px 宽度，再更新 `docs/screenshots/`（转 JPG 再提交）。
 - Artifact 链接：https://claude.ai/artifact/Y2DZejY9xy1tUdKCmBPg4T（更新时用同一链接重新发布）。
+- **公开仓库**：https://github.com/onion0619/snail-loader（公开，默认分支 `main`）。别人用 jsDelivr 一行引用：`https://cdn.jsdelivr.net/gh/onion0619/snail-loader@0.3.9/snail-progress.js`。
+- **发新版本**：改了 `snail-progress.js` 后，在 `main` 上打新标签（如 `v0.3.10`）并推送标签，再把 README 和演示页“开发接入”里的版本号一起改掉；已发布的标签不要移动或删除（别人的网站钉在那个版本上）。推送仍要用户说“提交/同步到仓库”。

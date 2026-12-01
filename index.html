@@ -78,7 +78,8 @@
   .row .demos { display: grid; gap: 28px; min-width: 0; }
   .row .demos snail-progress[variant="spiral"] { justify-self: start; }
 
-  .get { display: grid; gap: 12px; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+  .get { display: grid; gap: 16px; padding-top: 24px; border-top: 1px solid var(--line); }
+  a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   .get-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
   .btn {
     font: inherit; font-size: 13px; line-height: 1; height: 36px; padding: 0 18px; border-radius: 999px; cursor: pointer;
@@ -194,16 +195,8 @@
 
   <section aria-labelledby="use-h">
     <h2 id="use-h">开发接入</h2>
-    <div class="get">
-      <div class="get-btns">
-        <button type="button" class="btn primary" id="dl">下载组件包</button>
-        <button type="button" class="btn" id="copy">复制组件代码</button>
-        <span class="get-status" id="getStatus" role="status" aria-live="polite"></span>
-      </div>
-      <p class="get-hint">包里有 <code>snail-progress.js</code> 和一个双击就能打开的示例页 <code>example.html</code><br>复制代码时，把内容存成 <code>snail-progress.js</code> 即可</p>
-    </div>
-<pre><span class="c">&lt;!-- 1 把 snail-progress.js 放进网站目录再引入：蜗牛图形、动效、五种状态都在这一个文件里 --&gt;</span>
-&lt;script src="snail-progress.js"&gt;&lt;/script&gt;
+<pre><span class="c">&lt;!-- 1 引入组件，一行就够：蜗牛图形、动效、五种状态都在这一个文件里 --&gt;</span>
+&lt;script src="https://cdn.jsdelivr.net/gh/onion0619/snail-loader@0.3.9/snail-progress.js"&gt;&lt;/script&gt;
 
 <span class="c">&lt;!-- 2 长条：标题 brand-assets.zip，进度 45% --&gt;</span>
 &lt;snail-progress label="brand-assets.zip" value="45"&gt;&lt;/snail-progress&gt;
@@ -217,6 +210,15 @@ p.value = 72;          <span class="c">// 进行中，蜗牛爬到 72%</span>
 p.value = null;        <span class="c">// 进度未知</span>
 p.state = 'error';     <span class="c">// 出错；也可以是 stalled 卡住、complete 完成</span>
 p.addEventListener('retry', startUpload);   <span class="c">// 用户点“重试”时要做的事</span></pre>
+    <div class="get">
+      <p class="get-hint">不想依赖 CDN，可以把组件下载到自己的网站，再把第 1 行改成 <code>src="snail-progress.js"</code><br>组件包里还有一个双击就能打开的示例页 <code>example.html</code></p>
+      <div class="get-btns">
+        <button type="button" class="btn" id="dl">下载组件包</button>
+        <button type="button" class="btn" id="copy">复制组件代码</button>
+        <a class="btn" href="https://github.com/onion0619/snail-loader" target="_blank" rel="noopener">GitHub</a>
+        <span class="get-status" id="getStatus" role="status" aria-live="polite"></span>
+      </div>
+    </div>
     <dl class="attrs">
       <dt>variant</dt><dd>line（默认）· spiral 小号，只有一只蜗牛</dd>
       <dt>value / max</dt><dd>不写 value 就是进度未知；value 到 max 自动完成</dd>
