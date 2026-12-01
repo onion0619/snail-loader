@@ -29,7 +29,7 @@ v0.1（克制线条图标）被嫌“设计感不够、icon 不好看”；v0.2�
 - `scripts/shoot.mjs <index.html 绝对路径> <输出目录>`：无头 Chrome + CDP 截图（明暗、手机宽度、减少动态、各模拟阶段）
 - `scripts/readme-shots.mjs`：重新拍 README 用的高清截图（2 倍像素 PNG：首屏浅色 / 深色、五种状态），拍前把进度线反光停在线外；页面有可见改动时一起更新
 - `scripts/speed.mjs <index.html 绝对路径>`：测首屏蜗牛速度的均匀度（变异系数、近乎停住的帧数）
-- `docs/screenshots/`：最近一次验收截图（JPG，压缩过）
+- `docs/screenshots/`：只放 README 用的高清截图（`readme-*.png`，由 `scripts/readme-shots.mjs` 生成）；验收截图留在本地临时目录，不提交
 
 本地预览：直接用浏览器打开 `index.html` 即可（无构建步骤）。
 
@@ -41,7 +41,7 @@ v0.1（克制线条图标）被嫌“设计感不够、icon 不好看”；v0.2�
 - 进度未知时蜗牛匀速慢爬（linear 7s 一趟），不要缓入缓出——中段加速会让人晕、看不清轨迹。
 - 动效只用缓入缓出，不弹跳；进度用“速度跟随”插值（想要的速度 = 差值 ÷ 0.8 秒，再 0.5 秒低通），进度一块块到达时也近似匀速——不要换回每块都加速刹车的弹簧；任何新动效都要在 `prefers-reduced-motion` / `motion="reduce"` 下有静态或透明度替代。
 - 无障碍：进度语义放在 Shadow DOM 内的 `role="progressbar"` 元素上（不放宿主上，因为 progressbar 的子元素会被当成纯展示，“重试”按钮会读不到）；不确定进度时去掉 `aria-valuenow`。
-- 改完视觉后跑 `scripts/shoot.mjs` 看明暗两套和 390px 宽度，再更新 `docs/screenshots/`（转 JPG 再提交）。
+- 改完视觉后跑 `scripts/shoot.mjs`（输出到临时目录）看明暗两套和 390px 宽度；页面有可见改动时再跑 `scripts/readme-shots.mjs` 更新 README 截图。
 - Artifact 链接：https://claude.ai/artifact/Y2DZejY9xy1tUdKCmBPg4T（更新时用同一链接重新发布）。
 - **在线演示（GitHub Pages）**：https://onion0619.github.io/snail-loader/ ，从 `main` 分支根目录发布（`index.html` + `snail-progress.js`，`.nojekyll` 跳过 Jekyll）；推送 `main` 后自动更新。
 - **公开仓库**：https://github.com/onion0619/snail-loader（公开，默认分支 `main`）。别人用 jsDelivr 一行引用：`https://cdn.jsdelivr.net/gh/onion0619/snail-loader@0.3.9/snail-progress.js`。
