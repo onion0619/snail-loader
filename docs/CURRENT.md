@@ -69,3 +69,4 @@
 - **2026-12-01 宣传片成片**（用户确认 v3 节奏，要成片）：3840×2160、60fps、180° 快门（1/120 秒），`film/out/snail-film-4k60-master.mp4`（未提交，体积大）。渲染器加了 `--scale 2`（镜头仍在 1920×1080 逻辑画面里算，输出放大两倍）、`--shutter`、`--spread`（每个输出像素的取样范围，成片用 2.0：与 1.35 一样清楚，运动时更不容易闪）、`--crf`。出 4K 前对比了 1080p 与 4K 的局部放大，4K 摩尔纹更干净、没有像素感。命令：`node film/render.mjs --fps 60 --scale 2 --shutter 0.008333 --spread 2.0 --crf 14 --out film/out/snail-film-4k60-master.mp4 --audio film/out/sound-norm.wav`。
   - 成片已出：`film/out/snail-film-4k60-master.mp4`（crf 14，229MB，母版）和 `film/out/snail-film-4k60.mp4`（crf 20，65MB，发送用）。30.6 秒，1836 帧，响度 −16.3 LUFS、峰值 −3.2 dBFS，渲染约 32 分钟，无报错。中间帧 `film/frames/`（24GB PNG）已删，需要时重新渲染即可。
 - **2026-12-01 发布 v0.3.10**（用户：推送并发版）：组件的接缝修复正式上线。README 与 AGENTS 里的 CDN 地址改为 `@0.3.10`，任务分支快进合入 main 并推送，打标签 `v0.3.10` 并推送；GitHub Pages 随 main 自动更新。旧标签不动。
+  - 已核对：jsDelivr `@0.3.10` 的 snail-progress.js 与本地逐字节一致；GitHub Pages 构建完成，https://snail.oniontnd.com/ 上的文件与本地一致，页面 13 个组件加载正常、无控制台报错，进度线已是新画法。
