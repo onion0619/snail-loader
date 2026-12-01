@@ -120,20 +120,20 @@ function coverage(t) {
   }
   return worst;
 }
-// 运动模糊取样数：快门内画面上最大的位移 / 2px
+// 运动模糊取样数：快门内画面上最大的位移 / gap（逻辑像素，成片 4K 时传 1）
 function project(c, P) {
   const v = [P[0] - c.C[0], P[1] - c.C[1], -c.C[2]];
   const z = v[0] * c.F[0] + v[1] * c.F[1] + v[2] * c.F[2];
   return [W / 2 + c.focal * (v[0] * c.R[0] + v[1] * c.R[1] + v[2] * c.R[2]) / z, H / 2 - c.focal * (v[0] * c.U[0] + v[1] * c.U[1] + v[2] * c.U[2]) / z];
 }
-function samplesFor(t, shutter) {
+function samplesFor(t, shutter, gap = 2.0) {
   const a = { ...at(t - shutter / 2), k1: 0 }, b = { ...at(t + shutter / 2), k1: 0 };
   let far = 0;
   for (const [px, py] of [[W / 2, H / 2], [0, 0], [W, 0], [0, H], [W, H]]) {
     const P = ray(a, px, py); if (!P) continue;
     const q = project(b, P); far = Math.max(far, Math.hypot(q[0] - px, q[1] - py));
   }
-  return Math.max(1, Math.min(32, Math.ceil(far / 2.0)));
+  return Math.max(1, Math.min(32, Math.ceil(far / gap)));
 }
 window.CAM = { at, setMeta, footIndex, coverage, samplesFor, project, ray, KEYS, get meta() { return meta; } };
 })();

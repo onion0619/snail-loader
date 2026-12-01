@@ -6,15 +6,18 @@
 <style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
 </head>
 <body>
-<canvas id="c" width="1920" height="1080"></canvas>
+<canvas id="c"></canvas>
 <script src="camera.js"></script>
 <script>
 // 「手机拍电脑屏幕」渲染器：录下的网页画面 = 一块 2880×1800 物理像素的显示器。
 // 每个输出像素向显示器平面发 3×3 条光线：落点处的显示器像素按 RGB 竖条子像素发光（逐点取样，所以缩小时会出现真实的摩尔纹），
 // 离焦的地方按弥散圆取模糊版本；多个快门内时刻叠加成运动模糊；最后一遍做镜头畸变、色差、暗角、泛光、噪点和手机调色。
 (() => {
-const W = 1920, H = 1080;
-const cv = document.getElementById('c');
+// 镜头在 1920×1080 的逻辑画面里计算；?scale=2 时输出 3840×2160（成片），?spread= 设每个输出像素的取样范围
+const Q = new URLSearchParams(location.search);
+const SC = +(Q.get('scale') || 1), SPREAD = +(Q.get('spread') || 1.35);
+const W = 1920, H = 1080, OW = W * SC, OH = H * SC;
+const cv = document.getElementById('c'); cv.width = OW; cv.height = OH;
 const gl = cv.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false, premultipliedAlpha: false });
 gl.getExtension('EXT_color_buffer_float');
 gl.getExtension('OES_texture_float_linear');
@@ -28,7 +31,7 @@ in vec2 v; out vec4 o;
 uniform sampler2D uTex; uniform vec2 uTexSize; uniform vec2 uRes;
 uniform vec3 uC, uR, uU, uF; uniform float uFocal, uDPR;
 uniform float uFocus, uAperture, uSub, uWeight, uK1;
-uniform vec2 uJit;
+uniform vec2 uJit; uniform float uScale, uSpread;
 vec3 lin(vec3 c){ return pow(c, vec3(2.2)); }
 // 光线落到显示器平面上的点；平面外是黑色的边框
 bool hit(vec2 px, out vec2 P, out float s, out float cz){
@@ -68,10 +71,10 @@ vec3 shade(vec2 P, float s, float cz){
   return mix(c, sub, uSub * sharp);
 }
 void main(){
-  vec2 base = gl_FragCoord.xy; base.y = uRes.y - base.y;
+  vec2 base = gl_FragCoord.xy; base.y = uRes.y * uScale - base.y;
   vec3 acc = vec3(0);
   for (int j = 0; j < 3; j++) for (int i = 0; i < 3; i++) {
-    vec2 px = base + ((vec2(float(i), float(j)) + 0.5) / 3.0 - 0.5) * 1.35 + uJit;   // 取样范围比一个像素略大：相当于镜头和低通滤镜的柔化
+    vec2 px = (base + ((vec2(float(i), float(j)) + 0.5) / 3.0 - 0.5) * uSpread + uJit) / uScale;   // 取样范围比一个输出像素略大：相当于镜头和低通滤镜的柔化；再换回逻辑像素
     vec2 P; float s, cz;
     acc += hit(px, P, s, cz) ? shade(P, s, cz) : vec3(0.004);
   }
@@ -81,7 +84,7 @@ void main(){
 const POST = `#version 300 es
 precision highp float;
 in vec2 v; out vec4 o;
-uniform sampler2D uAcc; uniform vec2 uRes; uniform float uFrame, uTime, uExposure, uCA, uGrain, uBand;
+uniform sampler2D uAcc; uniform vec2 uRes; uniform float uScale, uFrame, uTime, uExposure, uCA, uGrain, uBand;
 float h(vec2 p){ p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
 vec3 at(vec2 uv){ return texture(uAcc, uv).rgb; }
 void main(){
@@ -94,7 +97,7 @@ void main(){
   col += (col - blur) * 0.35;
   // 泛光：亮处向外晕一点
   vec3 bl = vec3(0);
-  for (int i = 0; i < 8; i++) { float a = float(i) * 0.785; bl += at(uv + vec2(cos(a), sin(a)) * px * 9.0); }
+  for (int i = 0; i < 8; i++) { float a = float(i) * 0.785; bl += at(uv + vec2(cos(a), sin(a)) * px * 9.0 * uScale); }
   col += max(bl / 8.0 - 0.6, 0.0) * 0.18;
   // 曝光、暗角、刷新带（拍 LCD 时偶尔能看到的缓慢明暗带）
   col *= uExposure;
@@ -129,7 +132,7 @@ gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STAT
 gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
 const accTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, accTex);
-gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, W, H, 0, gl.RGBA, gl.HALF_FLOAT, null);
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, OW, OH, 0, gl.RGBA, gl.HALF_FLOAT, null);
 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 const fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
@@ -171,8 +174,8 @@ window.__ready = init();
 // 渲染一帧：t 是片子时间（秒），shutter 是快门开着的时长（秒）
 window.__render = async (t, frameNo, opts = {}) => {
   const shutter = opts.shutter ?? 1 / 60;
-  const S = opts.samples ?? CAM.samplesFor(t, shutter);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, W, H);
+  const S = opts.samples ?? CAM.samplesFor(t, shutter, 2 / SC);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, OW, OH);
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
   gl.useProgram(scene.p); const U = scene.U;
@@ -187,15 +190,15 @@ window.__render = async (t, frameNo, opts = {}) => {
     gl.uniform1f(U.uFocal, c.focal); gl.uniform1f(U.uDPR, meta.DPR);
     gl.uniform1f(U.uFocus, c.focus); gl.uniform1f(U.uAperture, c.aperture); gl.uniform1f(U.uSub, c.sub);
     gl.uniform1f(U.uK1, c.k1); gl.uniform1f(U.uWeight, 1 / S);
-    gl.uniform2f(U.uJit, 0, 0);
+    gl.uniform2f(U.uJit, 0, 0); gl.uniform1f(U.uScale, SC); gl.uniform1f(U.uSpread, SPREAD);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   gl.disable(gl.BLEND);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, OW, OH);
   gl.useProgram(post.p); const P = post.U;
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, accTex); gl.uniform1i(P.uAcc, 0);
   const c = CAM.at(t);
-  gl.uniform2f(P.uRes, W, H); gl.uniform1f(P.uFrame, frameNo); gl.uniform1f(P.uTime, t);
+  gl.uniform2f(P.uRes, OW, OH); gl.uniform1f(P.uScale, SC); gl.uniform1f(P.uFrame, frameNo); gl.uniform1f(P.uTime, t);
   gl.uniform1f(P.uExposure, c.exposure); gl.uniform1f(P.uCA, 0.0028); gl.uniform1f(P.uGrain, 0.018); gl.uniform1f(P.uBand, 0.012);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   if (opts.encode === false) return S;

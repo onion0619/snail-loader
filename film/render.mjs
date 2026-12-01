@@ -13,6 +13,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const has = (k) => process.argv.includes(k);
 const FPS = +arg('--fps', 30), DUR = +arg('--dur', 30.6), OUT = arg('--out', join(here, 'out/draft.mp4'));
+// 成片：--scale 2 输出 3840×2160；--shutter 快门秒数（默认 1/60；60fps 时用 1/120 = 180° 快门）；--spread 每个输出像素的取样范围
+const SCALE = +arg('--scale', 1), SHUTTER = +arg('--shutter', 1 / 60), SPREAD = arg('--spread', '');
 
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.jpg': 'image/jpeg' };
 const srv = createServer((q, r) => { try { const p = join(here, decodeURIComponent(q.url.split('?')[0])); const b = readFileSync(p); r.writeHead(200, { 'content-type': types[extname(p)] || 'application/octet-stream' }); r.end(b); } catch { r.writeHead(404); r.end(); } });
@@ -34,8 +36,8 @@ ws.addEventListener('message', (e) => {
 const send = (method, params = {}) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
 const ev = async (x) => { const r = await send('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true }); if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails).slice(0, 400)); return r.result?.result?.value; };
 await send('Runtime.enable'); await send('Page.enable');
-await send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
-await send('Page.navigate', { url: 'http://127.0.0.1:8791/film.html' });
+await send('Emulation.setDeviceMetricsOverride', { width: 1920 * SCALE, height: 1080 * SCALE, deviceScaleFactor: 1, mobile: false });
+await send('Page.navigate', { url: `http://127.0.0.1:8791/film.html?scale=${SCALE}${SPREAD ? '&spread=' + SPREAD : ''}` });
 for (let i = 0; i < 50; i++) { await sleep(200); if (await ev('!!window.__ready')) break; }
 await ev('window.__ready.then(() => true)');
 const done = () => { chrome.kill(); srv.close(); };
@@ -67,7 +69,7 @@ if (has('--check')) {
 if (has('--stills')) {
   const dir = join(here, 'out/stills'); mkdirSync(dir, { recursive: true });
   for (const t of arg('--stills').split(',').map(Number)) {
-    const r = await ev(`window.__render(${t}, ${Math.round(t * 60)})`);
+    const r = await ev(`window.__render(${t}, ${Math.round(t * 60)}, { shutter: ${SHUTTER} })`);
     writeFileSync(join(dir, `t${t.toFixed(2)}.png`), Buffer.from(r.png.split(',')[1], 'base64'));
     console.log('still', t, 'samples', r.S);
   }
@@ -80,7 +82,7 @@ mkdirSync(dirname(OUT), { recursive: true });
 const N = Math.round(DUR * FPS), t0 = Date.now();
 for (let f = 0; f < N; f++) {
   const t = f / FPS;
-  const r = await ev(`window.__render(${t}, ${f})`);
+  const r = await ev(`window.__render(${t}, ${f}, { shutter: ${SHUTTER} })`);
   writeFileSync(join(frDir, String(f).padStart(5, '0') + '.png'), Buffer.from(r.png.split(',')[1], 'base64'));
   if (f % 30 === 0) console.log(`frame ${f}/${N}  t ${t.toFixed(2)}  samples ${r.S}  ${((Date.now() - t0) / (f + 1)).toFixed(0)} ms/frame`);
 }
@@ -88,7 +90,7 @@ done();
 const audio = arg('--audio');
 const ff = ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', join(frDir, '%05d.png')];
 if (audio) ff.push('-i', audio);
-ff.push('-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-pix_fmt', 'yuv420p', '-movflags', '+faststart');
+ff.push('-c:v', 'libx264', '-preset', 'slow', '-crf', arg('--crf', '15'), '-pix_fmt', 'yuv420p', '-movflags', '+faststart');
 if (audio) ff.push('-c:a', 'aac', '-b:a', '256k', '-shortest');
 ff.push(OUT);
 await new Promise((res, rej) => { const p = spawn('ffmpeg', ff, { stdio: 'inherit' }); p.on('exit', (c) => c ? rej(new Error('ffmpeg ' + c)) : res()); });
