@@ -50,3 +50,5 @@
 - 之后：Safari / 真机测试；要不要再发 npm。
 
 - **2026-12-01 去掉开发接入；贡献者加上用户**：用户要求网站不放“开发接入”整段——演示页删掉了接入代码、属性表、下载 / 复制按钮及对应的 zip 打包与剪贴板代码，Artifact 不再声明 `downloads` 能力、删掉附带的 example.html（第 14 版）。用法只留在 GitHub README。GitHub 贡献者原来只有 Claude：之前的提交作者是这台电脑自动生成的 `onion@oniondeMac-mini.local`，GitHub 认不出。现在本仓库配置了用户的 GitHub 隐私邮箱，此后的提交都算用户的；旧提交不改写（要 force push，规则禁止）。
+
+- **2026-12-01 GitHub Pages + 标题旁的仓库入口**：开启 GitHub Pages，演示页地址 https://onion0619.github.io/snail-loader/ （main 根目录）。大标题右边加了 GitHub 入口：一条 200px 的细线上，一只蜗牛（和进度条同一个字形，身体压在线上）匀速来回爬，9 秒一趟，到头原地掉头，触角轻摆；悬停时线变深、箭头往右上动；减少动态时不爬。手机宽度下入口放到简介下面。五种状态最后一条底线去掉。

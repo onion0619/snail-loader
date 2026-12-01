@@ -4,6 +4,8 @@
 
 网络卡住时，蜗牛收起触角，壳上的螺旋转起来；走完了，它从线的尽头爬出去
 
+在线演示：https://onion0619.github.io/snail-loader/
+
 ![浅色](docs/screenshots/desktop-light-full.jpg)
 
 - 原生 Web Component，单个 js 文件，没有任何依赖
