@@ -78,33 +78,10 @@
   .row .demos { display: grid; gap: 28px; min-width: 0; }
   .row .demos snail-progress[variant="spiral"] { justify-self: start; }
 
-  .get { display: grid; gap: 16px; padding-top: 24px; border-top: 1px solid var(--line); }
-  a.btn { display: inline-flex; align-items: center; text-decoration: none; }
-  .get-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
-  .btn {
-    font: inherit; font-size: 13px; line-height: 1; height: 36px; padding: 0 18px; border-radius: 999px; cursor: pointer;
-    border: 1px solid var(--line); background: none; color: var(--fg); transition: border-color .15s ease, opacity .15s ease;
-  }
-  .btn:hover { border-color: var(--fg); }
-  .btn.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-  .btn.primary:hover { opacity: .85; }
-  .btn:disabled { opacity: .5; cursor: progress; }
-  .get-status { font-size: 12.5px; color: var(--muted); }
-  .get-hint { margin: 0; font-size: 12.5px; line-height: 1.8; color: var(--muted); }
-  .get-hint code { font: 11.5px var(--mono); color: var(--fg); }
-  pre { margin: 0; padding: 0; font: 12.5px/1.8 var(--mono); overflow-x: auto; min-width: 0; }
-  pre .c { color: var(--muted); }
-  dl.attrs { margin: 0; display: grid; grid-template-columns: 180px minmax(0, 1fr); border-top: 1px solid var(--line); }
-  dl.attrs dt, dl.attrs dd { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
-  dl.attrs dt { font: 12px/1.7 var(--mono); }
-  dl.attrs dd { color: var(--muted); min-width: 0; }
-
   @media (max-width: 640px) {
     .wrap { gap: 64px; }
     .hero { --snail-scale: 1.25; }
     .row { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 28px 0; }
-    dl.attrs { grid-template-columns: minmax(0, 1fr); }
-    dl.attrs dt { border-bottom: 0; padding-bottom: 0; }
   }
 </style>
 <script src="snail-progress.js"></script>
@@ -192,44 +169,6 @@
       </div>
     </div>
   </section>
-
-  <section aria-labelledby="use-h">
-    <h2 id="use-h">开发接入</h2>
-<pre><span class="c">&lt;!-- 1 引入组件，一行就够：蜗牛图形、动效、五种状态都在这一个文件里 --&gt;</span>
-&lt;script src="https://cdn.jsdelivr.net/gh/onion0619/snail-loader@0.3.9/snail-progress.js"&gt;&lt;/script&gt;
-
-<span class="c">&lt;!-- 2 长条：标题 brand-assets.zip，进度 45% --&gt;</span>
-&lt;snail-progress label="brand-assets.zip" value="45"&gt;&lt;/snail-progress&gt;
-
-<span class="c">&lt;!-- 3 小号：只有一只 24px 宽的蜗牛，不带文字，可以放进按钮 --&gt;</span>
-&lt;snail-progress variant="spiral" size="24" compact&gt;&lt;/snail-progress&gt;
-
-<span class="c">// 4 上传过程中用代码更新进度和状态</span>
-const p = document.querySelector('snail-progress');
-p.value = 72;          <span class="c">// 进行中，蜗牛爬到 72%</span>
-p.value = null;        <span class="c">// 进度未知</span>
-p.state = 'error';     <span class="c">// 出错；也可以是 stalled 卡住、complete 完成</span>
-p.addEventListener('retry', startUpload);   <span class="c">// 用户点“重试”时要做的事</span></pre>
-    <div class="get">
-      <p class="get-hint">不想依赖 CDN，可以把组件下载到自己的网站，再把第 1 行改成 <code>src="snail-progress.js"</code><br>组件包里还有一个双击就能打开的示例页 <code>example.html</code></p>
-      <div class="get-btns">
-        <button type="button" class="btn" id="dl">下载组件包</button>
-        <button type="button" class="btn" id="copy">复制组件代码</button>
-        <a class="btn" href="https://github.com/onion0619/snail-loader" target="_blank" rel="noopener">GitHub</a>
-        <span class="get-status" id="getStatus" role="status" aria-live="polite"></span>
-      </div>
-    </div>
-    <dl class="attrs">
-      <dt>variant</dt><dd>line（默认）· spiral 小号，只有一只蜗牛</dd>
-      <dt>value / max</dt><dd>不写 value 就是进度未知；value 到 max 自动完成</dd>
-      <dt>state</dt><dd>active · stalled · complete · error</dd>
-      <dt>label / detail</dt><dd>标题与副文字</dd>
-      <dt>stall-after</dt><dd>多少毫秒没有新进度判定为卡住，默认 2000，0 关闭</dd>
-      <dt>size / compact</dt><dd>spiral 的宽度；compact 不显示文字，文字只给读屏</dd>
-      <dt>motion</dt><dd>默认跟随系统；reduce 时不转、不爬，只用明暗</dd>
-      <dt>--snail-scale</dt><dd>线型整体缩放；颜色用 --snail-ink / --snail-line 等变量</dd>
-    </dl>
-  </section>
 </div>
 
 <script>
@@ -306,91 +245,6 @@ p.addEventListener('retry', startUpload);   <span class="c">// 用户点“重�
   }
   hero.addEventListener('phasechange', readout);
   go('normal');
-
-  // 获取组件：Artifact 里用 downloads 能力存 zip（js 不在允许的扩展名里，Artifact 也不能附带 zip，所以在页面里现场打包）；本地打开时直接下载 js
-  // 最小 zip 打包：只用“存储”方式不压缩，文件名全是 ASCII
-  const CRC = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
-  const crc32 = (b) => { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
-  function zip(files) {
-    const enc = new TextEncoder(), parts = [], central = [];
-    const d = new Date();
-    const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
-    const date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
-    let offset = 0;
-    for (const f of files) {
-      const name = enc.encode(f.name), crc = crc32(f.data), size = f.data.length;
-      const head = (sig, extra) => { const v = new DataView(new ArrayBuffer(extra)); v.setUint32(0, sig, true); return v; };
-      const l = head(0x04034b50, 30);
-      l.setUint16(4, 20, true); l.setUint16(10, time, true); l.setUint16(12, date, true);
-      l.setUint32(14, crc, true); l.setUint32(18, size, true); l.setUint32(22, size, true); l.setUint16(26, name.length, true);
-      parts.push(l, name, f.data);
-      const c = head(0x02014b50, 46);
-      c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(12, time, true); c.setUint16(14, date, true);
-      c.setUint32(16, crc, true); c.setUint32(20, size, true); c.setUint32(24, size, true); c.setUint16(28, name.length, true);
-      c.setUint32(42, offset, true);
-      central.push(c, name);
-      offset += 30 + name.length + size;
-    }
-    const cSize = central.reduce((s, p) => s + p.byteLength, 0);
-    const e = new DataView(new ArrayBuffer(22));
-    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
-    e.setUint32(12, cSize, true); e.setUint32(16, offset, true);
-    return new Blob([...parts, ...central, e], { type: 'application/zip' });
-  }
-  const status = $('#getStatus');
-  let statusTimer = 0;
-  const say = (t) => { status.textContent = t; clearTimeout(statusTimer); statusTimer = setTimeout(() => (status.textContent = ''), 4000); };
-  const downloadsP = window.claude?.use ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
-
-  $('#dl').addEventListener('click', async () => {
-    const downloads = await downloadsP;
-    if (!downloads) {
-      const a = document.createElement('a');
-      a.href = 'snail-progress.js'; a.download = 'snail-progress.js';
-      document.body.append(a); a.click(); a.remove();
-      return;
-    }
-    const btn = $('#dl');
-    btn.disabled = true;
-    try {
-      const files = await Promise.all(['snail-progress.js', 'example.html'].map(async (name) => {
-        const res = await fetch(name);
-        if (!res.ok) throw { code: 'fetch' };
-        return { name, data: new Uint8Array(await res.arrayBuffer()) };
-      }));
-      await downloads.save({ filename: 'snail-progress.zip', data: zip(files) });
-      say('已开始下载');
-    } catch (e) {
-      if (e?.code === 'declined') say('已取消');
-      else if (e?.code === 'rate_limited') say('稍等一下再试');
-      else say('这里下载不了，可以用“复制组件代码”');
-    } finally { btn.disabled = false; }
-  });
-
-  let source = null;
-  async function getSource() {
-    if (source) return source;
-    const res = await fetch('snail-progress.js');
-    if (!res.ok) throw new Error('fetch');
-    return (source = await res.text());
-  }
-  function legacyCopy(text) {
-    const ta = document.createElement('textarea');
-    ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
-    document.body.append(ta); ta.select();
-    const ok = document.execCommand('copy');
-    ta.remove();
-    return ok;
-  }
-  getSource().catch(() => {}); // 先取好，点的时候能同步复制
-  $('#copy').addEventListener('click', async () => {
-    try {
-      const text = source || await getSource();
-      try { await navigator.clipboard.writeText(text); }
-      catch { if (!legacyCopy(text)) throw new Error('copy'); }
-      say(`已复制 ${Math.round(text.length / 1024)} KB，存成 snail-progress.js`);
-    } catch { say('复制失败，可以用“下载组件包”'); }
-  });
 
 })();
 </script>
