@@ -13,17 +13,17 @@ const out = join(here, 'footage');
 mkdirSync(out, { recursive: true });
 
 const W = 1440, H = 900, DPR = 3, FPS = 60;
-const T_FILM0 = 9.6;      // 片子第 0 秒对应网页加载后的第 9.6 秒（让右上角 GitHub 壳的循环在片尾正好滚开）
-const DUR = 23.6;          // 录制的片长（秒）
+const T_FILM0 = 13.4;     // 片子第 0 秒对应网页加载后的第 13.4 秒（让右上角 GitHub 壳的循环在片尾 25.4 秒正好开始滚开）
+const DUR = 30.6;          // 录制的片长（秒）
 // 网页上的操作（片子时间，秒）：重新开始 → 卡住 → 出错 → 鼠标点“重试”
 const ACTIONS = [
   [-2.4, `document.querySelector('#restart').click()`],
   [4.2, `document.querySelector('#net-stuck').click()`],
-  [7.4, `document.querySelector('#net-error').click()`],
-  [9.5, `document.getElementById('live').shadowRoot.querySelector('.retry').click()`],
+  [8.6, `document.querySelector('#net-error').click()`],
+  [12.0, `document.getElementById('live').shadowRoot.querySelector('.retry').click()`],
 ].map(([t, js]) => [T_FILM0 + t, js]);
-// 页面滚动（片子时间 → scrollY）：走完后滚到「五种状态」，慢慢往下看，再滚回顶部
-const SCROLL = [[14.6, 0], [15.9, 760], [18.6, 1062], [19.75, 0]];
+// 页面滚动（片子时间 → scrollY）：走完、蜗牛爬出去之后滚到「五种状态」，慢慢往下看，再滚回顶部
+const SCROLL = [[18.2, 0], [19.8, 760], [23.8, 1062], [25.2, 0]];
 const ease = (u) => u < 0 ? 0 : u > 1 ? 1 : (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
 const easeOut = (u) => u < 0 ? 0 : u > 1 ? 1 : 1 - Math.pow(1 - u, 3);
 function scrollAt(ft) {
@@ -34,8 +34,8 @@ function scrollAt(ft) {
   }
   return SCROLL[SCROLL.length - 1][1];
 }
-// 鼠标（片子时间、视口坐标）：从右下角进来，停在“重试”上点一下，再移开
-const CURSOR = [[8.3, 1500, 860], [9.3, null, null], [9.75, null, null], [10.9, 1470, 760]];
+// 鼠标（片子时间、视口坐标）：从右下角进来，停在“重试”上稍等再点，再移开
+const CURSOR = [[10.3, 1500, 860], [11.6, null, null], [12.35, null, null], [13.6, 1470, 760]];
 
 const CLOCK = `(() => {
   let now = 0, rafId = 0, tid = 0, seed = 20261201;
@@ -119,7 +119,7 @@ function cursorAt(ft) {
   return [P[P.length - 1][1], P[P.length - 1][2]];
 }
 async function applyFrame(ft) {
-  if (!retryPt && ft >= 7.6) retryPt = await ev(`(() => { const b = document.getElementById('live').shadowRoot.querySelector('.retry').getBoundingClientRect(); return [b.x + b.width * 0.55, b.y + b.height * 0.62]; })()`);
+  if (!retryPt && ft >= 8.8) retryPt = await ev(`(() => { const b = document.getElementById('live').shadowRoot.querySelector('.retry').getBoundingClientRect(); return [b.x + b.width * 0.55, b.y + b.height * 0.62]; })()`);
   const [cx, cy] = cursorAt(ft);
   await ev(`window.scrollTo(0, ${scrollAt(ft).toFixed(3)}); document.getElementById('__cursor').style.transform = 'translate(${cx.toFixed(2)}px, ${cy.toFixed(2)}px)'`);
 }

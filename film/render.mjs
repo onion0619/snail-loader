@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const has = (k) => process.argv.includes(k);
-const FPS = +arg('--fps', 30), DUR = +arg('--dur', 23.6), OUT = arg('--out', join(here, 'out/draft.mp4'));
+const FPS = +arg('--fps', 30), DUR = +arg('--dur', 30.6), OUT = arg('--out', join(here, 'out/draft.mp4'));
 
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.jpg': 'image/jpeg' };
 const srv = createServer((q, r) => { try { const p = join(here, decodeURIComponent(q.url.split('?')[0])); const b = readFileSync(p); r.writeHead(200, { 'content-type': types[extname(p)] || 'application/octet-stream' }); r.end(b); } catch { r.writeHead(404); r.end(); } });
