@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const has = (k) => process.argv.includes(k);
-const FPS = +arg('--fps', 30), DUR = +arg('--dur', 17.6), OUT = arg('--out', join(here, 'out/draft.mp4'));
+const FPS = +arg('--fps', 30), DUR = +arg('--dur', 23.6), OUT = arg('--out', join(here, 'out/draft.mp4'));
 
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.jpg': 'image/jpeg' };
 const srv = createServer((q, r) => { try { const p = join(here, decodeURIComponent(q.url.split('?')[0])); const b = readFileSync(p); r.writeHead(200, { 'content-type': types[extname(p)] || 'application/octet-stream' }); r.end(b); } catch { r.writeHead(404); r.end(); } });
@@ -58,7 +58,8 @@ if (has('--check')) {
   const r = await ev(`(() => { const out = []; for (let f = 0; f <= ${Math.round(DUR * FPS)}; f++) { const t = f / ${FPS}; out.push([t, CAM.coverage(t), CAM.samplesFor(t, 1 / 60)]); } return out; })()`);
   const bad = r.filter((x) => x[1] < 0);
   console.log('frames', r.length, 'off-screen frames', bad.length);
-  for (const x of bad.slice(0, 40)) console.log('  t', x[0].toFixed(3), 'margin', x[1].toFixed(1));
+  const runs = []; for (const x of bad) { const last = runs[runs.length - 1]; if (last && x[0] - last[1] < 0.05) { last[1] = x[0]; last[2] = Math.min(last[2], x[1]); } else runs.push([x[0], x[0], x[1]]); }
+  for (const [a, b, m] of runs) console.log(`  ${a.toFixed(2)}–${b.toFixed(2)} s  最差 ${m.toFixed(0)} px`);
   const S = r.map((x) => x[2]); console.log('samples min/avg/max', Math.min(...S), (S.reduce((a, b) => a + b) / S.length).toFixed(1), Math.max(...S));
   done(); process.exit(0);
 }

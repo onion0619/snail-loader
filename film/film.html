@@ -57,15 +57,14 @@ vec3 shade(vec2 P, float s, float cz){
     }
     return acc / 7.0;
   }
-  ivec2 m = ivec2(floor(u));
-  vec3 c = texelFetch(uTex, m, 0).rgb;
+  vec3 c = textureLod(uTex, u / uTexSize, 0.0).rgb;   // 颜色平滑插值（不再取整块像素，避免像素画感）
   vec2 f = fract(u);
   float st = f.x * 3.0; int k = int(floor(st)); float l = fract(st);
   float mx = smoothstep(0.06, 0.16, l) * smoothstep(0.94, 0.84, l);
   float my = smoothstep(0.03, 0.09, f.y) * smoothstep(0.97, 0.91, f.y);
   vec3 sel = k == 0 ? vec3(1, 0, 0) : k == 1 ? vec3(0, 1, 0) : vec3(0, 0, 1);
   vec3 sub = c * sel * mx * my * 3.0 / 0.72;            // 补偿黑色间隙，平均亮度不变
-  float sharp = 1.0 - smoothstep(0.25, 0.75, bt);
+  float sharp = (1.0 - smoothstep(0.25, 0.75, bt)) * smoothstep(0.18, 0.45, 1.0 / max(fp, 1e-3) * 0.25);
   return mix(c, sub, uSub * sharp);
 }
 void main(){
@@ -187,7 +186,7 @@ window.__render = async (t, frameNo, opts = {}) => {
     gl.uniform3fv(U.uC, c.C); gl.uniform3fv(U.uR, c.R); gl.uniform3fv(U.uU, c.U); gl.uniform3fv(U.uF, c.F);
     gl.uniform1f(U.uFocal, c.focal); gl.uniform1f(U.uDPR, meta.DPR);
     gl.uniform1f(U.uFocus, c.focus); gl.uniform1f(U.uAperture, c.aperture); gl.uniform1f(U.uSub, c.sub);
-    gl.uniform1f(U.uK1, 0.035); gl.uniform1f(U.uWeight, 1 / S);
+    gl.uniform1f(U.uK1, c.k1); gl.uniform1f(U.uWeight, 1 / S);
     gl.uniform2f(U.uJit, 0, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }

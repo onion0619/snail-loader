@@ -105,8 +105,9 @@
 .lane{position:absolute;inset:-8px 0 -4px;overflow:hidden;pointer-events:none}
 .fill{position:absolute;left:0;top:8px;height:calc(20px * var(--_s));width:calc((100% - 4px * var(--_s)) * var(--p) / 100)}
 .trail{
-  position:absolute;left:0;right:calc(7px * var(--_s));top:calc(17.25px * var(--_s));height:calc(1.5px * var(--_s));
-  border-radius:2px;background:var(--_c);overflow:hidden;
+  position:absolute;left:0;right:calc(24px * var(--_s));top:0;height:calc(15px * var(--_s));
+  transform:translateY(calc(17.25px * var(--_s))) scaleY(.1);transform-origin:0 0;
+  border-radius:2px 0 0 2px/20px 0 0 20px;background:var(--_c);overflow:hidden;
   transition:background-color .4s var(--_ease),right .5s var(--_ease);
 }
 .trail::after{
@@ -130,7 +131,7 @@
 /* ── 完成：不停下，继续往前爬，爬出终点；身后留下一根完整的线 ── */
 .root.gone .fill .snail{opacity:0;transition:opacity .15s linear}
 .root.instant .fill .shell,.root.instant .fill .tent,.root.instant .fill .body,.root.instant .fill .snail,.root.instant .trail{animation:none!important;transition:none!important}
-.root.done .trail{right:0;transition-delay:0s,.25s}
+.root.done .trail{right:0;border-radius:2px/20px;transition-delay:0s,.25s}
 .root.done .fill .snail{animation:exit 1.1s cubic-bezier(.4,0,.7,.2) forwards}
 .root.done .fill .tent{animation:feel .4s ease-in-out infinite alternate}
 
@@ -172,7 +173,7 @@
 
 @keyframes turn{to{stroke-dashoffset:-100}}
 @keyframes crawl{from{left:-22%}to{left:100%}}
-@keyframes glint{to{left:100%}}
+@keyframes glint{0%{opacity:0}12%{opacity:1}50%{opacity:1}80%,to{opacity:0}to{left:100%}}
 @keyframes feel{from{transform:rotate(-6deg)}to{transform:rotate(5deg)}}
 @keyframes breathe{from{opacity:.3}to{opacity:1}}
 @keyframes exit{0%{transform:none;opacity:1}75%{opacity:1}100%{transform:translateX(calc(46px * var(--_s)));opacity:0}}

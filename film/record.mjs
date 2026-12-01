@@ -12,15 +12,30 @@ const root = join(here, '..');
 const out = join(here, 'footage');
 mkdirSync(out, { recursive: true });
 
-const W = 1440, H = 900, DPR = 2, FPS = 60;
-const T_FILM0 = 7.0;      // 片子第 0 秒对应网页加载后的第 7 秒（让右上角 GitHub 壳的循环在片尾正好滚开）
-const DUR = 17.5;          // 录制的片长（秒）
-// 网页上的操作（网页时间，秒）：重新开始 → 卡住 → 恢复正常
+const W = 1440, H = 900, DPR = 3, FPS = 60;
+const T_FILM0 = 9.6;      // 片子第 0 秒对应网页加载后的第 9.6 秒（让右上角 GitHub 壳的循环在片尾正好滚开）
+const DUR = 23.6;          // 录制的片长（秒）
+// 网页上的操作（片子时间，秒）：重新开始 → 卡住 → 出错 → 鼠标点“重试”
 const ACTIONS = [
-  [T_FILM0 - 2.6, '#restart'],
-  [T_FILM0 + 4.6, '#net-stuck'],
-  [T_FILM0 + 8.2, '#net-normal'],
-];
+  [-2.4, `document.querySelector('#restart').click()`],
+  [4.2, `document.querySelector('#net-stuck').click()`],
+  [7.4, `document.querySelector('#net-error').click()`],
+  [9.5, `document.getElementById('live').shadowRoot.querySelector('.retry').click()`],
+].map(([t, js]) => [T_FILM0 + t, js]);
+// 页面滚动（片子时间 → scrollY）：走完后滚到「五种状态」，慢慢往下看，再滚回顶部
+const SCROLL = [[14.6, 0], [15.9, 760], [18.6, 1062], [19.75, 0]];
+const ease = (u) => u < 0 ? 0 : u > 1 ? 1 : (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+const easeOut = (u) => u < 0 ? 0 : u > 1 ? 1 : 1 - Math.pow(1 - u, 3);
+function scrollAt(ft) {
+  if (ft <= SCROLL[0][0]) return 0;
+  for (let i = 0; i < SCROLL.length - 1; i++) {
+    const [a, ya] = SCROLL[i], [b, yb] = SCROLL[i + 1];
+    if (ft <= b) { const u = (ft - a) / (b - a); const k = i === 1 ? u * (2 - u) * 0.5 + u * 0.5 : ease(u); return ya + (yb - ya) * k; }
+  }
+  return SCROLL[SCROLL.length - 1][1];
+}
+// 鼠标（片子时间、视口坐标）：从右下角进来，停在“重试”上点一下，再移开
+const CURSOR = [[8.3, 1500, 860], [9.3, null, null], [9.75, null, null], [10.9, 1470, 760]];
 
 const CLOCK = `(() => {
   let now = 0, rafId = 0, tid = 0, seed = 20261201;
@@ -88,6 +103,26 @@ for (let i = 0; i < 60; i++) { await sleep(200); if (await ev('document.readySta
 await ev('document.fonts.ready.then(() => true)');
 await sleep(500);
 
+// 鼠标：macOS 样式的黑色箭头（白描边），放在页面最上层
+await ev(`(() => { const d = document.createElement('div'); d.id = '__cursor';
+  d.style.cssText = 'position:fixed;left:0;top:0;width:18px;height:27px;z-index:99999;pointer-events:none;transform:translate(-100px,-100px);will-change:transform';
+  d.innerHTML = '<svg viewBox="0 0 18 27" width="18" height="27"><path d="M1.5 1.5v19.2l4.6-4.4 3.1 7.3 3.2-1.4-3.1-7.1h6.4z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+  document.body.append(d); })()`);
+let retryPt = null;
+function cursorAt(ft) {
+  if (!retryPt || ft <= CURSOR[0][0]) return [-100, -100];
+  const P = CURSOR.map(([t, x, y]) => [t, x ?? retryPt[0], y ?? retryPt[1]]);
+  for (let i = 0; i < P.length - 1; i++) {
+    const [a, xa, ya] = P[i], [b, xb, yb] = P[i + 1];
+    if (ft <= b) { const u = ease((ft - a) / (b - a)); const arc = Math.sin(Math.PI * u) * (i === 0 ? -24 : 18); return [xa + (xb - xa) * u, ya + (yb - ya) * u + arc]; }
+  }
+  return [P[P.length - 1][1], P[P.length - 1][2]];
+}
+async function applyFrame(ft) {
+  if (!retryPt && ft >= 7.6) retryPt = await ev(`(() => { const b = document.getElementById('live').shadowRoot.querySelector('.retry').getBoundingClientRect(); return [b.x + b.width * 0.55, b.y + b.height * 0.62]; })()`);
+  const [cx, cy] = cursorAt(ft);
+  await ev(`window.scrollTo(0, ${scrollAt(ft).toFixed(3)}); document.getElementById('__cursor').style.transform = 'translate(${cx.toFixed(2)}px, ${cy.toFixed(2)}px)'`);
+}
 // 每帧要记下的位置（CSS px，相对视口），给镜头追踪用
 const META = `(() => {
   const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].map((v) => Math.round(v * 100) / 100); };
@@ -102,6 +137,9 @@ const META = `(() => {
     h1: r(document.querySelector('h1')), lede: r(document.querySelector('.lede')),
     repo: r(document.querySelector('.repo .coil path')), repoText: r(document.querySelector('.repo-title')),
     mark: r(document.querySelector('.mark')), net: r(document.getElementById('net')),
+    retry: r(sr.querySelector('.retry')), scrollY: scrollY,
+    rows: [...document.querySelectorAll('.row')].map((x) => r(x)),
+    cursor: r(document.getElementById('__cursor')),
   };
 })()`;
 
@@ -111,20 +149,21 @@ let acts = ACTIONS.slice().sort((a, b) => a[0] - b[0]);
 // 先空跑到开拍前
 while (await ev('__now()') / 1000 < start - 1e-6) {
   const nowS = await ev(`__step(${dt}) / 1000`);
-  while (acts.length && acts[0][0] <= nowS + 1e-9) { await ev(`document.querySelector(${JSON.stringify(acts[0][1])}).click()`); acts.shift(); }
+  while (acts.length && acts[0][0] <= nowS + 1e-9) { await ev(acts[0][1]); acts.shift(); }
 }
 const frames = [];
 let n = 0;
 const t0 = Date.now();
 for (;;) {
   const nowS = await ev(`__step(${dt}) / 1000`);
-  while (acts.length && acts[0][0] <= nowS + 1e-9) { await ev(`document.querySelector(${JSON.stringify(acts[0][1])}).click()`); acts.shift(); }
+  while (acts.length && acts[0][0] <= nowS + 1e-9) { await ev(acts[0][1]); acts.shift(); }
+  await applyFrame(nowS - T_FILM0);
   const m = await ev(META);
   m.film = Math.round((nowS - T_FILM0) * 1e6) / 1e6;
-  const shot = await send('Page.captureScreenshot', { format: 'jpeg', quality: 93, clip: { x: 0, y: 0, width: W, height: H, scale: 1 } });
+  const shot = await send('Page.captureScreenshot', { format: 'jpeg', quality: 93 });   // 截当前视口（滚动后也对）
   writeFileSync(join(out, String(n).padStart(5, '0') + '.jpg'), Buffer.from(shot.result.data, 'base64'));
   frames.push(m); n++;
-  if (n % 120 === 0) console.log(`frame ${n}  film ${m.film.toFixed(2)}s  progress ${m.value}  phase ${m.phase}  ${((Date.now() - t0) / n).toFixed(0)} ms/frame`);
+  if (n % 240 === 0) console.log(`frame ${n}  film ${m.film.toFixed(2)}s  progress ${m.value}  phase ${m.phase}  ${((Date.now() - t0) / n).toFixed(0)} ms/frame`);
   if (nowS >= end) break;
 }
 writeFileSync(join(out, 'meta.json'), JSON.stringify({ W, H, DPR, FPS, T_FILM0, filmStart: frames[0].film, frames }, null, 0));
