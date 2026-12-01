@@ -78,6 +78,19 @@
   .row .demos { display: grid; gap: 28px; min-width: 0; }
   .row .demos snail-progress[variant="spiral"] { justify-self: start; }
 
+  .get { display: grid; gap: 12px; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+  .get-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+  .btn {
+    font: inherit; font-size: 13px; line-height: 1; height: 36px; padding: 0 18px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: none; color: var(--fg); transition: border-color .15s ease, opacity .15s ease;
+  }
+  .btn:hover { border-color: var(--fg); }
+  .btn.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .btn.primary:hover { opacity: .85; }
+  .btn:disabled { opacity: .5; cursor: progress; }
+  .get-status { font-size: 12.5px; color: var(--muted); }
+  .get-hint { margin: 0; font-size: 12.5px; line-height: 1.8; color: var(--muted); }
+  .get-hint code { font: 11.5px var(--mono); color: var(--fg); }
   pre { margin: 0; padding: 0; font: 12.5px/1.8 var(--mono); overflow-x: auto; min-width: 0; }
   pre .c { color: var(--muted); }
   dl.attrs { margin: 0; display: grid; grid-template-columns: 180px minmax(0, 1fr); border-top: 1px solid var(--line); }
@@ -181,7 +194,15 @@
 
   <section aria-labelledby="use-h">
     <h2 id="use-h">开发接入</h2>
-<pre><span class="c">&lt;!-- 1 引入组件文件：蜗牛图形、动效、五种状态都在这一个文件里 --&gt;</span>
+    <div class="get">
+      <div class="get-btns">
+        <button type="button" class="btn primary" id="dl">下载组件包</button>
+        <button type="button" class="btn" id="copy">复制组件代码</button>
+        <span class="get-status" id="getStatus" role="status" aria-live="polite"></span>
+      </div>
+      <p class="get-hint">包里有 <code>snail-progress.js</code> 和一个双击就能打开的示例页 <code>example.html</code><br>复制代码时，把内容存成 <code>snail-progress.js</code> 即可</p>
+    </div>
+<pre><span class="c">&lt;!-- 1 把 snail-progress.js 放进网站目录再引入：蜗牛图形、动效、五种状态都在这一个文件里 --&gt;</span>
 &lt;script src="snail-progress.js"&gt;&lt;/script&gt;
 
 <span class="c">&lt;!-- 2 长条：标题 brand-assets.zip，进度 45% --&gt;</span>
@@ -283,6 +304,59 @@ p.addEventListener('retry', startUpload);   <span class="c">// 用户点“重�
   }
   hero.addEventListener('phasechange', readout);
   go('normal');
+
+  // 获取组件：Artifact 里用 downloads 能力存 zip（js 不在允许的扩展名里）；本地打开时直接下载 js
+  const status = $('#getStatus');
+  let statusTimer = 0;
+  const say = (t) => { status.textContent = t; clearTimeout(statusTimer); statusTimer = setTimeout(() => (status.textContent = ''), 4000); };
+  const downloadsP = window.claude?.use ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
+
+  $('#dl').addEventListener('click', async () => {
+    const downloads = await downloadsP;
+    if (!downloads) {
+      const a = document.createElement('a');
+      a.href = 'snail-progress.js'; a.download = 'snail-progress.js';
+      document.body.append(a); a.click(); a.remove();
+      return;
+    }
+    const btn = $('#dl');
+    btn.disabled = true;
+    try {
+      const res = await fetch('snail-progress.zip');
+      if (!res.ok) throw { code: 'fetch' };
+      await downloads.save({ filename: 'snail-progress.zip', data: await res.blob() });
+      say('已开始下载');
+    } catch (e) {
+      if (e?.code === 'declined') say('已取消');
+      else if (e?.code === 'rate_limited') say('稍等一下再试');
+      else say('这里下载不了，可以用“复制组件代码”');
+    } finally { btn.disabled = false; }
+  });
+
+  let source = null;
+  async function getSource() {
+    if (source) return source;
+    const res = await fetch('snail-progress.js');
+    if (!res.ok) throw new Error('fetch');
+    return (source = await res.text());
+  }
+  function legacyCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.append(ta); ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  }
+  getSource().catch(() => {}); // 先取好，点的时候能同步复制
+  $('#copy').addEventListener('click', async () => {
+    try {
+      const text = source || await getSource();
+      try { await navigator.clipboard.writeText(text); }
+      catch { if (!legacyCopy(text)) throw new Error('copy'); }
+      say(`已复制 ${Math.round(text.length / 1024)} KB，存成 snail-progress.js`);
+    } catch { say('复制失败，可以用“下载组件包”'); }
+  });
 
 })();
 </script>

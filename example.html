@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>蜗牛进度条 示例</title>
+<style>
+  body { margin: 0; padding: 48px 16px; font: 14px/1.6 system-ui, -apple-system, "PingFang SC", sans-serif; }
+  main { max-width: 560px; margin: 0 auto; display: grid; gap: 40px; }
+  button { font: inherit; padding: 6px 14px; cursor: pointer; }
+</style>
+<!-- 1 引入组件：snail-progress.js 和这个页面放在同一个文件夹 -->
+<script src="snail-progress.js"></script>
+</head>
+<body>
+<main>
+  <!-- 2 长条进度：label 是标题，value 是进度（0 到 100） -->
+  <snail-progress id="upload" label="brand-assets.zip" value="0"></snail-progress>
+
+  <!-- 3 小号：只有一只蜗牛，compact 不显示文字 -->
+  <snail-progress id="mini" variant="spiral" size="24" compact value="0"></snail-progress>
+
+  <div><button id="start" type="button">模拟上传</button></div>
+</main>
+
+<script>
+  // 4 用代码更新进度：这里用定时器假装在上传，接真实上传时把真实进度写进 value
+  const bars = [document.getElementById('upload'), document.getElementById('mini')];
+  let timer = 0, done = 0;
+
+  function startUpload() {
+    clearInterval(timer);
+    done = 0;
+    bars.forEach((b) => { b.state = 'active'; b.value = 0; });
+    timer = setInterval(() => {
+      done = Math.min(100, done + Math.random() * 3);
+      bars.forEach((b) => (b.value = done));
+      bars[0].setAttribute('detail', `${(done * 0.246).toFixed(1)} / 24.6 MB`);
+      if (done >= 100) clearInterval(timer); // 到 100 会自动变成完成
+    }, 200);
+  }
+
+  document.getElementById('start').addEventListener('click', startUpload);
+  // 出错时这样写：bars[0].state = 'error'，用户点“重试”会触发 retry
+  bars[0].addEventListener('retry', startUpload);
+</script>
+</body>
+</html>
