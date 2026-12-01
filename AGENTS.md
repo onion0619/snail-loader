@@ -23,8 +23,8 @@ v0.1（克制线条图标）被嫌“设计感不够、icon 不好看”；v0.2�
 ## 结构
 - `snail-progress.js`：组件本体（Shadow DOM + 内联 SVG，样式内联，单文件可直接复制使用）；两种形态 `line`（默认）/ `spiral`。蜗牛字形在 32×20 网格、线宽 1.5，壳是代码生成的等距螺旋
 - `index.html`：极简演示页（840px 单栏、黑白、1px 细线分隔）：实时演示 + 模拟网络文字按钮 + 五种状态 + 开发接入（下载组件包 / 复制组件代码）
-- `example.html`：给使用者的最小示例页，和 `snail-progress.js` 一起打进组件包 `snail-progress.zip`
-- `scripts/build-artifact.sh <输出目录>`：生成发布到 claude.ai Artifact 的版本（去掉文档外壳，并打组件包 zip）；发布时要带上 `snail-progress.js` 和 `snail-progress.zip` 两个附带文件，并声明 `downloads` 能力
+- `example.html`：给使用者的最小示例页，点“下载组件包”时和 `snail-progress.js` 一起在浏览器里现场打成 `snail-progress.zip`
+- `scripts/build-artifact.sh <输出目录>`：生成发布到 claude.ai Artifact 的版本（去掉文档外壳，复制组件和示例页）；发布时要带上 `snail-progress.js` 和 `example.html` 两个附带文件，并声明 `downloads` 能力（Artifact 不能附带 zip）
 - `scripts/shoot.mjs <index.html 绝对路径> <输出目录>`：无头 Chrome + CDP 截图（明暗、手机宽度、减少动态、各模拟阶段）
 - `scripts/speed.mjs <index.html 绝对路径>`：测首屏蜗牛速度的均匀度（变异系数、近乎停住的帧数）
 - `docs/screenshots/`：最近一次验收截图（JPG，压缩过）

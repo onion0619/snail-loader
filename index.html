@@ -305,7 +305,36 @@ p.addEventListener('retry', startUpload);   <span class="c">// 用户点“重�
   hero.addEventListener('phasechange', readout);
   go('normal');
 
-  // 获取组件：Artifact 里用 downloads 能力存 zip（js 不在允许的扩展名里）；本地打开时直接下载 js
+  // 获取组件：Artifact 里用 downloads 能力存 zip（js 不在允许的扩展名里，Artifact 也不能附带 zip，所以在页面里现场打包）；本地打开时直接下载 js
+  // 最小 zip 打包：只用“存储”方式不压缩，文件名全是 ASCII
+  const CRC = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crc32 = (b) => { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  function zip(files) {
+    const enc = new TextEncoder(), parts = [], central = [];
+    const d = new Date();
+    const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+    const date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    let offset = 0;
+    for (const f of files) {
+      const name = enc.encode(f.name), crc = crc32(f.data), size = f.data.length;
+      const head = (sig, extra) => { const v = new DataView(new ArrayBuffer(extra)); v.setUint32(0, sig, true); return v; };
+      const l = head(0x04034b50, 30);
+      l.setUint16(4, 20, true); l.setUint16(10, time, true); l.setUint16(12, date, true);
+      l.setUint32(14, crc, true); l.setUint32(18, size, true); l.setUint32(22, size, true); l.setUint16(26, name.length, true);
+      parts.push(l, name, f.data);
+      const c = head(0x02014b50, 46);
+      c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(12, time, true); c.setUint16(14, date, true);
+      c.setUint32(16, crc, true); c.setUint32(20, size, true); c.setUint32(24, size, true); c.setUint16(28, name.length, true);
+      c.setUint32(42, offset, true);
+      central.push(c, name);
+      offset += 30 + name.length + size;
+    }
+    const cSize = central.reduce((s, p) => s + p.byteLength, 0);
+    const e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+    e.setUint32(12, cSize, true); e.setUint32(16, offset, true);
+    return new Blob([...parts, ...central, e], { type: 'application/zip' });
+  }
   const status = $('#getStatus');
   let statusTimer = 0;
   const say = (t) => { status.textContent = t; clearTimeout(statusTimer); statusTimer = setTimeout(() => (status.textContent = ''), 4000); };
@@ -322,9 +351,12 @@ p.addEventListener('retry', startUpload);   <span class="c">// 用户点“重�
     const btn = $('#dl');
     btn.disabled = true;
     try {
-      const res = await fetch('snail-progress.zip');
-      if (!res.ok) throw { code: 'fetch' };
-      await downloads.save({ filename: 'snail-progress.zip', data: await res.blob() });
+      const files = await Promise.all(['snail-progress.js', 'example.html'].map(async (name) => {
+        const res = await fetch(name);
+        if (!res.ok) throw { code: 'fetch' };
+        return { name, data: new Uint8Array(await res.arrayBuffer()) };
+      }));
+      await downloads.save({ filename: 'snail-progress.zip', data: zip(files) });
       say('已开始下载');
     } catch (e) {
       if (e?.code === 'declined') say('已取消');

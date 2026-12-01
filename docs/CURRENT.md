@@ -31,7 +31,7 @@
 
 - **v0.3.8**：“开发接入”去掉说明句，接入代码每段加中文注释（用户问那段代码是什么意思、能不能直接套用）
 
-- **v0.3.9（2026-12-01，用户：“有这个接入，但是用户又获取不到我的 js 文件”）**：开发接入区加“下载组件包”和“复制组件代码”两个按钮。组件包 `snail-progress.zip` = `snail-progress.js` + 双击可开的 `example.html`。Artifact 里下载走 `downloads` 能力（它不允许 .js 扩展名，所以打成 zip）；本地打开页面时直接下载 js。复制先用 Clipboard API，不行就退回 execCommand，都失败时提示改用下载。还不能一行 `<script src="https://…">` 直接引用——那需要公开托管（GitHub + jsDelivr 或 npm），等用户决定。
+- **v0.3.9（2026-12-01，用户：“有这个接入，但是用户又获取不到我的 js 文件”）**：开发接入区加“下载组件包”和“复制组件代码”两个按钮。组件包 `snail-progress.zip` = `snail-progress.js` + 双击可开的 `example.html`。Artifact 里下载走 `downloads` 能力（它不允许 .js 扩展名，Artifact 也不能附带 zip，所以页面里用一段不压缩的 zip 打包代码现场打包，已验证 `unzip -t` 通过、解出的文件与原件一致）；本地打开页面时直接下载 js。复制先用 Clipboard API，不行就退回 execCommand，都失败时提示改用下载。还不能一行 `<script src="https://…">` 直接引用——那需要公开托管（GitHub + jsDelivr 或 npm），等用户决定。
 
 ## 验证（2026-11-30，无头 Chrome）
 - 1280px 明/暗整页、390px 明/暗整页、减少动态、实时演示各阶段（卡住、出错、未知大小、完成过程与完成后）；首屏蜗牛和小号螺旋做了 4 倍放大检查。
