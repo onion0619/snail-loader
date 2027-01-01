@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Snail Progress</title>
+<title>Snail UI — 蜗牛组件库</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="icons/favicon-16.png" sizes="16x16" type="image/png">
@@ -13,37 +13,71 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap">
 <style>
-  /* 布局：760px 单栏、大量留白；黑白单色，所有分隔只用 1px 细线 */
+  /* 布局：960px 单栏留白；黑白单色，细线分隔，统一浅色/深色主题变量 */
   :root {
     --bg: #fafafa;
     --fg: #111114;
     --muted: #77777f;
+    --surface: #f2f2f0;
     --line: rgb(17 17 20 / .1);
+    --line-strong: rgb(17 17 20 / .22);
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --sans: "Geist", ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --bg: #0c0c0e; --fg: #f1f1f3; --muted: #8e8e98; --line: rgb(255 255 255 / .1); color-scheme: dark; }
+    :root:not([data-theme="light"]) {
+      --bg: #0c0c0e;
+      --fg: #f1f1f3;
+      --muted: #8e8e98;
+      --surface: #18181b;
+      --line: rgb(255 255 255 / .1);
+      --line-strong: rgb(255 255 255 / .22);
+      color-scheme: dark;
+    }
   }
-  :root[data-theme="dark"] { --bg: #0c0c0e; --fg: #f1f1f3; --muted: #8e8e98; --line: rgb(255 255 255 / .1); color-scheme: dark; }
+  :root[data-theme="dark"] {
+    --bg: #0c0c0e;
+    --fg: #f1f1f3;
+    --muted: #8e8e98;
+    --surface: #18181b;
+    --line: rgb(255 255 255 / .1);
+    --line-strong: rgb(255 255 255 / .22);
+    color-scheme: dark;
+  }
 
   *, *::before, *::after { box-sizing: border-box; }
   [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; }
   body {
-    margin: 0; background: var(--bg); color: var(--fg);
-    font: 14px/1.6 var(--sans); -webkit-font-smoothing: antialiased;
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 14px/1.6 var(--sans);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 420ms var(--ease-out), color 420ms var(--ease-out);
     padding-left: max(16px, env(safe-area-inset-left, 0px));
     padding-right: max(16px, env(safe-area-inset-right, 0px));
     padding-block: 0 96px;
   }
-  .wrap { max-width: 840px; margin: 0 auto; display: grid; gap: 96px; }
+  .wrap { max-width: 960px; margin: 0 auto; display: grid; gap: 84px; }
 
-  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 32px; }
-  .mark { display: flex; align-items: center; gap: 10px; font-weight: 500; letter-spacing: -0.01em; }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px 24px; flex-wrap: wrap; padding-top: 32px;
+  }
+  .mark { display: inline-flex; align-items: center; gap: 10px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; }
   .mark svg { width: 32px; height: 20px; display: block; color: var(--fg); }
   .mark .ghost { display: none; }
-  .opts { display: flex; gap: 20px; flex-wrap: wrap; }
+  .opts { display: flex; align-items: center; gap: 14px 20px; flex-wrap: wrap; }
+  .nav-links { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
+  .nav-links a {
+    font-size: 13px; color: var(--muted); text-decoration: none;
+    transition: color 150ms ease; white-space: nowrap;
+  }
+  .nav-links a:hover { color: var(--fg); }
+  .theme-group { display: inline-flex; align-items: center; gap: 8px; }
 
   /* 文字按钮组 */
   .tabs { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
@@ -54,75 +88,307 @@
   .tabs button:hover { color: var(--fg); }
   .tabs button[aria-pressed="true"] { color: var(--fg); border-bottom-color: var(--fg); }
   .tabs .sep { width: 1px; height: 12px; background: var(--line); }
-  button:focus-visible { outline: 1.5px solid var(--fg); outline-offset: 3px; border-radius: 2px; }
+  button:focus-visible, a:focus-visible { outline: 1.5px solid var(--fg); outline-offset: 3px; border-radius: 3px; }
 
+  /* Hero */
   .intro { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 48px; row-gap: 20px; align-items: center; }
-  .intro-text { display: grid; gap: 20px; min-width: 0; }
+  .intro-text { display: grid; gap: 18px; min-width: 0; }
+  h1 { margin: 0; font-size: clamp(36px, 6.6vw, 58px); line-height: 1.05; font-weight: 500; letter-spacing: -0.04em; }
+  .lede { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.75; max-width: 560px; text-wrap: pretty; }
 
   /* 标题右边的 GitHub 入口：只有一只壳，滚开成一根线把链接带出来，停一会儿再卷回去（路径由脚本逐帧计算） */
   .repo { position: relative; display: block; color: var(--fg); text-decoration: none; border-radius: 4px; }
   .repo:focus-visible { outline: 1.5px solid var(--fg); outline-offset: 8px; }
   .repo .coil { display: block; overflow: visible; }
-  /* 文字站在线上：壳滚过去之后才在它身后露出来 */
   .repo-title {
     position: absolute; left: var(--x0, 13px); bottom: var(--above, 9px);
     display: inline-flex; align-items: center; gap: 6px; font-size: 15px; line-height: 1; font-weight: 500; white-space: nowrap;
   }
   .repo-title svg { width: 12px; height: 12px; transition: transform .2s ease; }
   .repo:hover .repo-title svg, .repo:focus-visible .repo-title svg { transform: translate(2px, -2px); }
-  h1 { margin: 0; font-size: clamp(36px, 7vw, 60px); line-height: 1.05; font-weight: 500; letter-spacing: -0.04em; }
-  .lede { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.75; max-width: 560px; text-wrap: pretty; }
 
+  /* 区块标题头 */
+  .sec { display: grid; gap: 28px; min-width: 0; scroll-margin-top: 24px; }
+  .sec-head {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    gap: 8px 20px; padding-bottom: 12px; border-bottom: 1px solid var(--line);
+  }
+  .sec-title-group { display: inline-flex; align-items: baseline; gap: 10px; }
+  .sec-head h2 { margin: 0; font-size: 17px; font-weight: 500; letter-spacing: -0.02em; }
+  .sec-count {
+    font: 11.5px/1 var(--mono); color: var(--muted);
+    padding: 4px 8px; border-radius: 999px; background: var(--surface);
+  }
+  .sec-meta { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; }
+  .sec-note { margin: 0; font-size: 13px; color: var(--muted); }
+
+  /* 进度条实时演示与五种状态 */
   .live { display: grid; gap: 28px; }
   .hero { --snail-scale: 1.6; }
   .controls { display: grid; gap: 10px; }
   .readout { margin: 0; font: 12px/1.6 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
   .readout b { font-weight: 400; color: var(--fg); }
-  .small { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding-top: 28px; border-top: 1px solid var(--line); }
+  .small { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding-top: 24px; border-top: 1px solid var(--line); }
   .pill {
     display: inline-flex; align-items: center; gap: 10px; height: 36px; padding: 0 16px 0 14px; border-radius: 999px;
     border: 1px solid var(--line); font-size: 13px; line-height: 1; color: var(--fg);
   }
   .pill snail-progress { margin-top: -2px; }
 
-  h2 { margin: 0; font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: .02em; }
-  section { display: grid; gap: 20px; min-width: 0; }
+  .sub-h { margin: 0; font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: .02em; }
+  .states-wrap { display: grid; gap: 16px; min-width: 0; }
   .rows { display: grid; border-top: 1px solid var(--line); }
-  .row { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 48px; align-items: start; padding: 36px 0; border-bottom: 1px solid var(--line); }
+  .row { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 48px; align-items: start; padding: 30px 0; border-bottom: 1px solid var(--line); }
   .row:last-child { border-bottom: 0; }
   .row .name { display: grid; gap: 6px; align-content: start; }
   .row .name b { font-weight: 500; font-size: 15px; }
   .row .name code { font: 11.5px/1.4 var(--mono); color: var(--muted); }
-  .row .demos { display: grid; gap: 28px; min-width: 0; }
+  .row .demos { display: grid; gap: 26px; min-width: 0; }
   .row .demos snail-progress[variant="spiral"] { justify-self: start; }
 
+  /* 图标按钮展厅：无框留白 4×5 */
+  .icon-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 36px 20px;
+  }
+  .icon-cell {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px; min-height: 96px;
+  }
+  .icon-stage {
+    min-height: 44px; display: flex; align-items: center; justify-content: center;
+  }
+
+  /* 交互组件展厅：2+2+3 独立容器 */
+  .widget-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .widget-cell {
+    grid-column: span 3;
+    border: 1px solid var(--line); border-radius: 14px;
+    padding: 24px 20px 18px; min-height: 158px;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    gap: 18px; background: var(--bg);
+    transition: border-color 220ms var(--ease-out), background-color 420ms var(--ease-out);
+  }
+  .widget-cell.is-third { grid-column: span 2; }
+  .widget-stage {
+    flex: 1; width: 100%;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .cell-foot {
+    display: inline-flex; align-items: baseline; justify-content: center; gap: 10px;
+    font-size: 12.5px; color: var(--muted);
+  }
+  .title { font-weight: 500; color: var(--fg); }
+  .event-log { font: 11px/1 var(--mono); color: var(--muted); transition: color 180ms ease; }
+  .event-log:empty { display: none; }
+  .event-log.flash { color: var(--fg); }
+  .code-btn {
+    font: inherit; font-size: 12px; color: var(--muted);
+    background: none; border: 0; padding: 0; cursor: pointer;
+    transition: color 150ms ease;
+  }
+  .code-btn:hover { color: var(--fg); }
+
+  /* 场景示例：8 个等高卡片（2×4） */
+  .fit-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px; align-items: stretch;
+  }
+  .fit-card {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 14px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    overflow: hidden;
+    transition: background-color 420ms var(--ease-out), border-color 420ms var(--ease-out);
+  }
+  .fit-body {
+    padding: 18px; display: grid; gap: 14px; align-content: center; flex: 1;
+  }
+  .fit-foot {
+    padding: 11px 18px; border-top: 1px solid var(--line);
+    background: var(--surface);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    font-size: 12px; color: var(--muted);
+    transition: background-color 420ms var(--ease-out), border-color 420ms var(--ease-out);
+  }
+  .fit-foot-title { color: var(--fg); font-weight: 500; }
+  .fit-foot-status { font: 11px/1 var(--mono); color: var(--muted); white-space: nowrap; }
+  .fit-field { display: grid; gap: 6px; justify-items: stretch; }
+  .fit-label { font-size: 12px; color: var(--muted); }
+  .fit-divider { height: 1px; background: var(--line); }
+  .fit-setting-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .fit-setting-text { display: grid; gap: 2px; min-width: 112px; }
+  .fit-setting-title { font-size: 13px; font-weight: 500; color: var(--fg); }
+  .fit-setting-sub { font-size: 11.5px; color: var(--muted); }
+  .fit-faq-stack { display: grid; gap: 10px; }
+  .fit-rate-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    font-size: 13px; font-weight: 500; color: var(--fg);
+  }
+  .fit-rate-score { font: 12px/1 var(--mono); color: var(--muted); }
+  .fit-rate-stage { display: flex; align-items: center; padding-block: 6px; }
+  .fit-rate-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .fit-submit-btn {
+    font: 12px/1 var(--sans); font-weight: 500; color: var(--bg);
+    background: var(--fg); border: 0; border-radius: 999px;
+    padding: 8px 14px; cursor: pointer;
+    transition: transform 140ms var(--ease-out), opacity 160ms ease;
+  }
+  .fit-submit-btn:active { transform: scale(0.95); }
+  .fit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .fit-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 4px 2px; }
+  .fit-nav-brand { font-size: 13px; font-weight: 500; color: var(--fg); white-space: nowrap; }
+  .fit-nav-icons { display: inline-flex; align-items: center; gap: 2px; flex-wrap: wrap; }
+  .fit-bar-dark {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 7px 12px; border-radius: 10px;
+    background: #18181b; color: #f4f4f5;
+    border: 1px solid var(--line);
+    font-size: 12px; font-family: var(--mono);
+  }
+  :root[data-theme="dark"] .fit-bar-dark { background: #141418; }
+  .fit-bar-indigo {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 12px; border-radius: 10px;
+    background: #312e81; color: #e0e7ff;
+    font-size: 12px;
+  }
+  .fit-scales {
+    display: flex; align-items: flex-end; justify-content: space-around; gap: 12px;
+    padding: 6px 4px 2px; color: var(--fg);
+  }
+  .fit-scale-item { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; }
+  .fit-scale-item span { font: 11px/1 var(--mono); color: var(--muted); }
+  .fit-post-head { display: grid; gap: 3px; }
+  .fit-post-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .fit-like-pair { display: inline-flex; align-items: center; gap: 2px; }
+  .fit-like-count { font: 12px/1 var(--mono); color: var(--muted); min-width: 24px; }
+  .fit-audio-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .fit-audio-info { display: grid; gap: 8px; flex: 1; min-width: 0; }
+  .fit-audio-bar { height: 3px; border-radius: 999px; background: var(--line); overflow: hidden; }
+  .fit-audio-fill { display: block; width: 62%; height: 100%; border-radius: inherit; background: var(--fg); transition: opacity 220ms var(--ease-out); }
+  .fit-audio-bar.is-muted .fit-audio-fill { opacity: 0.28; }
+  .fit-audio-bar.is-playing .fit-audio-fill { animation: fit-wave-pulse 1.8s ease-in-out infinite alternate; }
+  @keyframes fit-wave-pulse { from { width: 54%; } to { width: 72%; } }
+
+  /* 快速接入 */
+  .use {
+    display: grid; grid-template-columns: 220px minmax(0, 1fr);
+    gap: 24px 48px; align-items: start;
+  }
+  .use h2 { margin: 0 0 8px; font-size: 17px; font-weight: 500; letter-spacing: -0.02em; }
+  .use p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.7; }
+  .code-block-wrap { position: relative; min-width: 0; }
+  pre.snippet {
+    margin: 0; padding: 18px 20px; background: var(--surface);
+    border-radius: 12px; font: 12.5px/1.75 var(--mono); color: var(--fg); overflow-x: auto;
+    transition: background-color 420ms var(--ease-out);
+  }
+  .copy-btn {
+    flex: none; white-space: nowrap;
+    font: 12px/1 var(--sans); font-weight: 500; color: var(--fg);
+    background: var(--bg); border: 0; border-radius: 999px;
+    padding: 6px 12px; cursor: pointer;
+    transition: transform 140ms var(--ease-out), background-color 300ms ease;
+  }
+  .copy-btn:active { transform: scale(0.94); }
+  .code-block-wrap .copy-btn { position: absolute; top: 10px; right: 10px; padding: 5px 11px; }
+
+  footer {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding-top: 24px; border-top: 1px solid var(--line);
+    font-size: 12.5px; color: var(--muted);
+  }
+  footer a { color: var(--fg); text-decoration: none; }
+
+  /* Code Modal (<dialog>) */
+  dialog.sheet {
+    width: min(620px, calc(100vw - 32px));
+    overflow-x: hidden; padding: 0; border: 0; border-radius: 16px;
+    background: var(--bg); color: var(--fg);
+    box-shadow: 0 24px 64px rgb(0 0 0 / 0.18);
+    opacity: 0; transform: scale(0.96) translateY(8px);
+    transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+  }
+  dialog.sheet[open] { opacity: 1; transform: scale(1) translateY(0); }
+  @starting-style { dialog.sheet[open] { opacity: 0; transform: scale(0.96) translateY(8px); } }
+  dialog.sheet::backdrop { background: rgb(12 12 14 / 0.36); backdrop-filter: blur(2px); }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 24px 8px; }
+  .sheet-title { display: grid; gap: 2px; }
+  .sheet-title h3 { margin: 0; font-size: 16px; font-weight: 500; }
+  .sheet-title code { font: 12px/1 var(--mono); color: var(--muted); }
+  .close-btn {
+    font: inherit; font-size: 12.5px; color: var(--muted); background: var(--surface);
+    border: 0; border-radius: 999px; padding: 6px 12px; cursor: pointer;
+  }
+  .close-btn:hover { color: var(--fg); }
+  .sheet-body { padding: 12px 24px 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .sheet-desc { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.7; overflow-wrap: break-word; }
+  .sheet-body .code-block-wrap pre.snippet { max-width: 100%; padding: 42px 16px 16px; }
+  .api-list { margin: 0; display: grid; gap: 10px; padding-top: 6px; }
+  .api-row { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; font-size: 13px; }
+  .api-row dt { color: var(--muted); }
+  .api-row dd { margin: 0; font-family: var(--mono); font-size: 12px; line-height: 1.6; }
+
+  @media (max-width: 860px) {
+    .icon-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 16px; }
+    .use { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 780px) {
+    .widget-grid { grid-template-columns: 1fr; }
+    .widget-cell, .widget-cell.is-third { grid-column: auto; min-height: 136px; }
+    .fit-grid { grid-template-columns: 1fr; }
+  }
   @media (max-width: 640px) {
-    .wrap { gap: 64px; }
+    .wrap { gap: 60px; }
     .hero { --snail-scale: 1.25; }
-    .row { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 28px 0; }
+    .row { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 26px 0; }
     .intro { grid-template-columns: minmax(0, 1fr); }
-    .repo { margin-top: 12px; }
+    .repo { margin-top: 8px; }
+  }
+  @media (max-width: 540px) {
+    .icon-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 12px; }
+    .sheet-head { padding: 18px 18px 8px; }
+    .sheet-body { padding: 10px 18px 20px; }
+    .code-block-wrap pre.snippet { font-size: 11px; padding: 40px 12px 14px; }
   }
 </style>
 <script src="snail-progress.js"></script>
+<script src="snail-ui.js"></script>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="mark"><span id="mark" aria-hidden="true"></span>snail progress</div>
+    <div class="mark"><span id="mark" aria-hidden="true"></span>snail ui</div>
     <div class="opts">
-      <div class="tabs" role="group" aria-label="主题" id="theme">
-        <button type="button" id="theme-system" data-v="system" aria-pressed="true">自动</button>
-        <button type="button" id="theme-light" data-v="light" aria-pressed="false">浅色</button>
-        <button type="button" id="theme-dark" data-v="dark" aria-pressed="false">深色</button>
+      <nav class="nav-links" aria-label="页面导航">
+        <a href="#progress">进度条</a>
+        <a href="#icons">图标按钮</a>
+        <a href="#widgets">交互组件</a>
+        <a href="#scenes">场景示例</a>
+      </nav>
+      <div class="theme-group">
+        <snail-theme class="js-theme-sync" size="18" label="主题切换"></snail-theme>
+        <div class="tabs" role="group" aria-label="主题" id="theme">
+          <button type="button" id="theme-system" data-v="system" aria-pressed="true">自动</button>
+          <button type="button" id="theme-light" data-v="light" aria-pressed="false">浅色</button>
+          <button type="button" id="theme-dark" data-v="dark" aria-pressed="false">深色</button>
+        </div>
       </div>
     </div>
   </header>
 
   <div class="intro">
     <div class="intro-text">
-      <h1>蜗牛进度条</h1>
-      <p class="lede">一根线、一个螺旋、两根触角<br>身后的线是走过的进度，网络卡住时它收起触角、壳上的螺旋转起来<br>走完了，它从线的尽头爬出去</p>
+      <h1>蜗牛组件库</h1>
+      <p class="lede">一根线、一个螺旋、两根触角<br>从进度条延伸至 27 个图标与交互组件，原生 Web Components、零依赖、继承 currentColor</p>
     </div>
     <a class="repo" href="https://github.com/onion0619/snail-loader" target="_blank" rel="noopener" aria-label="GitHub 仓库 onion0619/snail-loader">
       <svg class="coil" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path/></svg>
@@ -130,77 +396,671 @@
     </a>
   </div>
 
-  <section class="live" aria-label="实时演示">
-    <snail-progress class="hero" id="live" label="brand-assets-2026.zip" value="0" stall-after="1500"></snail-progress>
-    <div class="controls">
-      <div class="tabs" role="group" aria-label="模拟网络" id="net">
-        <button type="button" id="net-normal" data-v="normal" aria-pressed="true">正常</button>
-        <button type="button" id="net-slow" data-v="slow" aria-pressed="false">慢速</button>
-        <button type="button" id="net-stuck" data-v="stuck" aria-pressed="false">卡住</button>
-        <button type="button" id="net-error" data-v="error" aria-pressed="false">出错</button>
-        <button type="button" id="net-done" data-v="done" aria-pressed="false">完成</button>
-        <span class="sep" aria-hidden="true"></span>
-        <span class="tabs" role="group" aria-label="文件大小" id="size">
-          <button type="button" id="size-known" data-v="known" aria-pressed="true">大小已知</button>
-          <button type="button" id="size-unknown" data-v="unknown" aria-pressed="false">大小未知</button>
-        </span>
-        <span class="sep" aria-hidden="true"></span>
-        <button type="button" id="restart">重新开始</button>
+  <!-- 1. 进度条 -->
+  <section class="sec" id="progress" aria-labelledby="progress-h">
+    <div class="sec-head">
+      <div class="sec-title-group">
+        <h2 id="progress-h">进度条</h2>
+        <span class="sec-count">1</span>
       </div>
-      <p class="readout" id="readout">—</p>
+      <div class="sec-meta">
+        <p class="sec-note">线型与螺旋两种形态 · 五种状态 · 无障碍读屏播报</p>
+        <button class="code-btn" type="button" data-code="progress">代码</button>
+      </div>
     </div>
-    <div class="small">
-      <snail-progress id="liveSpiral" variant="spiral" size="44" label="同步相册" value="0" stall-after="1500"></snail-progress>
-      <span class="pill" aria-hidden="true"><snail-progress id="liveBtn" variant="spiral" size="26" compact value="0" stall-after="1500"></snail-progress>上传中</span>
+
+    <div class="live" aria-label="实时演示">
+      <snail-progress class="hero" id="live" label="brand-assets-2026.zip" value="0" stall-after="1500"></snail-progress>
+      <div class="controls">
+        <div class="tabs" role="group" aria-label="模拟网络" id="net">
+          <button type="button" id="net-normal" data-v="normal" aria-pressed="true">正常</button>
+          <button type="button" id="net-slow" data-v="slow" aria-pressed="false">慢速</button>
+          <button type="button" id="net-stuck" data-v="stuck" aria-pressed="false">卡住</button>
+          <button type="button" id="net-error" data-v="error" aria-pressed="false">出错</button>
+          <button type="button" id="net-done" data-v="done" aria-pressed="false">完成</button>
+          <span class="sep" aria-hidden="true"></span>
+          <span class="tabs" role="group" aria-label="文件大小" id="size">
+            <button type="button" id="size-known" data-v="known" aria-pressed="true">大小已知</button>
+            <button type="button" id="size-unknown" data-v="unknown" aria-pressed="false">大小未知</button>
+          </span>
+          <span class="sep" aria-hidden="true"></span>
+          <button type="button" id="restart">重新开始</button>
+        </div>
+        <p class="readout" id="readout">—</p>
+      </div>
+      <div class="small">
+        <snail-progress id="liveSpiral" variant="spiral" size="44" label="同步相册" value="0" stall-after="1500"></snail-progress>
+        <span class="pill" aria-hidden="true"><snail-progress id="liveBtn" variant="spiral" size="26" compact value="0" stall-after="1500"></snail-progress>上传中</span>
+      </div>
+    </div>
+
+    <div class="states-wrap" aria-labelledby="states-h">
+      <h3 class="sub-h" id="states-h">五种状态</h3>
+      <div class="rows">
+        <div class="row">
+          <div class="name"><b>进行中</b><code>value="45"</code></div>
+          <div class="demos">
+            <snail-progress label="季度报告-Q3.pdf" value="45" detail="5.5 / 12.2 MB · 剩余约 4 秒" stall-after="0"></snail-progress>
+            <snail-progress variant="spiral" label="同步相册" value="45" detail="已同步 414 张" stall-after="0"></snail-progress>
+          </div>
+        </div>
+        <div class="row">
+          <div class="name"><b>进度未知</b><code>不写 value</code></div>
+          <div class="demos">
+            <snail-progress label="正在生成预览" detail="已处理 38 页"></snail-progress>
+            <snail-progress variant="spiral" label="整理中" detail="正在扫描"></snail-progress>
+          </div>
+        </div>
+        <div class="row">
+          <div class="name"><b>卡住</b><code>state="stalled"</code></div>
+          <div class="demos">
+            <snail-progress label="产品演示-final.mov" value="62" state="stalled"></snail-progress>
+            <snail-progress variant="spiral" label="同步相册" value="62" state="stalled"></snail-progress>
+          </div>
+        </div>
+        <div class="row">
+          <div class="name"><b>完成</b><code>state="complete"</code></div>
+          <div class="demos">
+            <snail-progress label="icons-v4.fig" state="complete"></snail-progress>
+            <snail-progress variant="spiral" label="同步相册" state="complete"></snail-progress>
+          </div>
+        </div>
+        <div class="row">
+          <div class="name"><b>出错</b><code>state="error"</code></div>
+          <div class="demos">
+            <snail-progress label="访谈录音-03.m4a" value="38" state="error"></snail-progress>
+            <snail-progress variant="spiral" label="同步相册" value="38" state="error"></snail-progress>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section aria-labelledby="states-h">
-    <h2 id="states-h">五种状态</h2>
-    <div class="rows">
-      <div class="row">
-        <div class="name"><b>进行中</b><code>value="45"</code></div>
-        <div class="demos">
-          <snail-progress label="季度报告-Q3.pdf" value="45" detail="5.5 / 12.2 MB · 剩余约 4 秒" stall-after="0"></snail-progress>
-          <snail-progress variant="spiral" label="同步相册" value="45" detail="已同步 414 张" stall-after="0"></snail-progress>
+  <!-- 2. 图标按钮 -->
+  <section class="sec" id="icons" aria-label="图标按钮展厅">
+    <div class="sec-head">
+      <div class="sec-title-group">
+        <h2>图标按钮</h2>
+        <span class="sec-count">20</span>
+      </div>
+      <p class="sec-note">24px 基准尺度 · 40×40 无底框热区 · 支持 size / bare / disabled</p>
+    </div>
+    <div class="icon-grid">
+      <article class="icon-cell">
+        <div class="icon-stage"><snail-like id="demo-like"></snail-like></div>
+        <div class="cell-foot">
+          <span class="title">点赞</span>
+          <span class="event-log" id="log-like"></span>
+          <button class="code-btn" type="button" data-code="like">代码</button>
+        </div>
+      </article>
+
+      <article class="icon-cell">
+        <div class="icon-stage"><snail-chat id="demo-chat"></snail-chat></div>
+        <div class="cell-foot">
+          <span class="title">评论</span>
+          <span class="event-log" id="log-chat"></span>
+          <button class="code-btn" type="button" data-code="chat">代码</button>
+        </div>
+      </article>
+
+      <article class="icon-cell">
+        <div class="icon-stage"><snail-star id="demo-star"></snail-star></div>
+        <div class="cell-foot">
+          <span class="title">收藏</span>
+          <span class="event-log" id="log-star"></span>
+          <button class="code-btn" type="button" data-code="star">代码</button>
+        </div>
+      </article>
+
+      <article class="icon-cell">
+        <div class="icon-stage"><snail-share id="demo-share"></snail-share></div>
+        <div class="cell-foot">
+          <span class="title">分享</span>
+          <span class="event-log" id="log-share"></span>
+          <button class="code-btn" type="button" data-code="share">代码</button>
+        </div>
+      </article>
+
+      <article class="icon-cell">
+        <div class="icon-stage"><snail-theme id="demo-theme"></snail-theme></div>
+        <div class="cell-foot">
+          <span class="title">主题切换</span>
+          <span class="event-log" id="log-theme"></span>
+          <button class="code-btn" type="button" data-code="theme">代码</button>
+        </div>
+      </article>
+
+      <article class="icon-cell">
+        <div class="icon-stage"><snail-bell id="demo-bell" unread></snail-bell></div>
+        <div class="cell-foot">
+          <span class="title">消息通知</span>
+          <span class="event-log" id="log-bell"></span>
+          <button class="code-btn" type="button" data-code="bell">代码</button>
+        </div>
+      </article>
+
+      <article class="icon-cell">
+        <div class="icon-stage"><snail-loader id="demo-loader" loop></snail-loader></div>
+        <div class="cell-foot">
+          <span class="title">加载指示</span>
+          <span class="event-log" id="log-loader"></span>
+          <button class="code-btn" type="button" data-code="loader">代码</button>
+        </div>
+      </article>
+
+      <article class="icon-cell">
+        <div class="icon-stage"><snail-stalled id="demo-stalled"></snail-stalled></div>
+        <div class="cell-foot">
+          <span class="title">阻塞重试</span>
+          <span class="event-log" id="log-stalled"></span>
+          <button class="code-btn" type="button" data-code="stalled">代码</button>
+        </div>
+      </article>
+
+      <article class="icon-cell">
+        <div class="icon-stage"><snail-play id="demo-play"></snail-play></div>
+        <div class="cell-foot">
+          <span class="title">播放控制</span>
+          <span class="event-log" id="log-play"></span>
+          <button class="code-btn" type="button" data-code="play">代码</button>
+        </div>
+      </article>
+
+      <article class="icon-cell">
+        <div class="icon-stage"><snail-mute id="demo-mute"></snail-mute></div>
+        <div class="cell-foot">
+          <span class="title">静音切换</span>
+          <span class="event-log" id="log-mute"></span>
+          <button class="code-btn" type="button" data-code="mute">代码</button>
+        </div>
+      </article>
+
+      <article class="icon-cell">
+        <div class="icon-stage"><snail-music id="demo-music"></snail-music></div>
+        <div class="cell-foot">
+          <span class="title">音频开关</span>
+          <span class="event-log" id="log-music"></span>
+          <button class="code-btn" type="button" data-code="music">代码</button>
+        </div>
+      </article>
+
+      <article class="icon-cell">
+        <div class="icon-stage"><snail-power id="demo-power"></snail-power></div>
+        <div class="cell-foot">
+          <span class="title">电源开关</span>
+          <span class="event-log" id="log-power"></span>
+          <button class="code-btn" type="button" data-code="power">代码</button>
+        </div>
+      </article>
+
+      <article class="icon-cell">
+        <div class="icon-stage"><snail-search id="demo-search"></snail-search></div>
+        <div class="cell-foot">
+          <span class="title">搜索</span>
+          <span class="event-log" id="log-search"></span>
+          <button class="code-btn" type="button" data-code="search">代码</button>
+        </div>
+      </article>
+
+      <article class="icon-cell">
+        <div class="icon-stage"><snail-location id="demo-location"></snail-location></div>
+        <div class="cell-foot">
+          <span class="title">定位</span>
+          <span class="event-log" id="log-location"></span>
+          <button class="code-btn" type="button" data-code="location">代码</button>
+        </div>
+      </article>
+
+      <article class="icon-cell">
+        <div class="icon-stage"><snail-history id="demo-history"></snail-history></div>
+        <div class="cell-foot">
+          <span class="title">历史记录</span>
+          <span class="event-log" id="log-history"></span>
+          <button class="code-btn" type="button" data-code="history">代码</button>
+        </div>
+      </article>
+
+      <article class="icon-cell">
+        <div class="icon-stage"><snail-user id="demo-user"></snail-user></div>
+        <div class="cell-foot">
+          <span class="title">账户</span>
+          <span class="event-log" id="log-user"></span>
+          <button class="code-btn" type="button" data-code="user">代码</button>
+        </div>
+      </article>
+
+      <article class="icon-cell">
+        <div class="icon-stage"><snail-copy id="demo-copy" text="https://snail.oniontnd.com"></snail-copy></div>
+        <div class="cell-foot">
+          <span class="title">复制</span>
+          <span class="event-log" id="log-copy"></span>
+          <button class="code-btn" type="button" data-code="copy">代码</button>
+        </div>
+      </article>
+
+      <article class="icon-cell">
+        <div class="icon-stage"><snail-undo id="demo-undo"></snail-undo></div>
+        <div class="cell-foot">
+          <span class="title">撤销</span>
+          <span class="event-log" id="log-undo"></span>
+          <button class="code-btn" type="button" data-code="undo">代码</button>
+        </div>
+      </article>
+
+      <article class="icon-cell">
+        <div class="icon-stage"><snail-external id="demo-external"></snail-external></div>
+        <div class="cell-foot">
+          <span class="title">外部链接</span>
+          <span class="event-log" id="log-external"></span>
+          <button class="code-btn" type="button" data-code="external">代码</button>
+        </div>
+      </article>
+
+      <article class="icon-cell">
+        <div class="icon-stage"><snail-top id="demo-top"></snail-top></div>
+        <div class="cell-foot">
+          <span class="title">返回顶部</span>
+          <span class="event-log" id="log-top"></span>
+          <button class="code-btn" type="button" data-code="top">代码</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 3. 交互组件 -->
+  <section class="sec" id="widgets" aria-label="交互组件展厅">
+    <div class="sec-head">
+      <div class="sec-title-group">
+        <h2>交互组件</h2>
+        <span class="sec-count">7</span>
+      </div>
+      <p class="sec-note">表单输入、防误触操作与状态反馈 · 支持 width: 100% 与原生表单</p>
+    </div>
+    <div class="widget-grid">
+      <article class="widget-cell">
+        <div class="widget-stage"><snail-password id="demo-password" value="snail-2026"></snail-password></div>
+        <div class="cell-foot">
+          <span class="title">密码输入框</span>
+          <span class="event-log" id="log-password"></span>
+          <button class="code-btn" type="button" data-code="password">代码</button>
+        </div>
+      </article>
+
+      <article class="widget-cell">
+        <div class="widget-stage"><snail-otp id="demo-otp" code="1234"></snail-otp></div>
+        <div class="cell-foot">
+          <span class="title">验证码输入框</span>
+          <span class="event-log" id="log-otp"></span>
+          <button class="code-btn" type="button" data-code="otp">代码</button>
+        </div>
+      </article>
+
+      <article class="widget-cell">
+        <div class="widget-stage"><snail-hold id="demo-hold"></snail-hold></div>
+        <div class="cell-foot">
+          <span class="title">长按确认</span>
+          <span class="event-log" id="log-hold"></span>
+          <button class="code-btn" type="button" data-code="hold">代码</button>
+        </div>
+      </article>
+
+      <article class="widget-cell">
+        <div class="widget-stage"><snail-delete id="demo-delete"></snail-delete></div>
+        <div class="cell-foot">
+          <span class="title">长按删除</span>
+          <span class="event-log" id="log-delete"></span>
+          <button class="code-btn" type="button" data-code="delete">代码</button>
+        </div>
+      </article>
+
+      <article class="widget-cell is-third">
+        <div class="widget-stage"><snail-rate id="demo-rate" value="3"></snail-rate></div>
+        <div class="cell-foot">
+          <span class="title">评分</span>
+          <span class="event-log" id="log-rate"></span>
+          <button class="code-btn" type="button" data-code="rate">代码</button>
+        </div>
+      </article>
+
+      <article class="widget-cell is-third">
+        <div class="widget-stage">
+          <snail-details id="demo-details" summary="设计语言说明">
+            全系组件基于统一的顺时针螺旋与 1.7px 等粗描边构建，收起时保持饱满螺旋，展开时平滑延展为短横线
+          </snail-details>
+        </div>
+        <div class="cell-foot">
+          <span class="title">折叠面板</span>
+          <span class="event-log" id="log-details"></span>
+          <button class="code-btn" type="button" data-code="details">代码</button>
+        </div>
+      </article>
+
+      <article class="widget-cell is-third">
+        <div class="widget-stage"><snail-timer id="demo-timer" seconds="5"></snail-timer></div>
+        <div class="cell-foot">
+          <span class="title">倒计时器</span>
+          <span class="event-log" id="log-timer"></span>
+          <button class="code-btn" type="button" data-code="timer">代码</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 4. 场景示例 -->
+  <section class="sec fit" id="scenes" aria-label="场景示例">
+    <div class="sec-head">
+      <div class="sec-title-group">
+        <h2>场景示例</h2>
+        <span class="sec-count">8 个场景</span>
+      </div>
+      <p class="sec-note">完整覆盖全部 27 个组件，自适应浅色、深色与品牌色容器</p>
+    </div>
+    <div class="fit-grid">
+      <div class="fit-card">
+        <div class="fit-body">
+          <div class="fit-nav">
+            <span class="fit-nav-brand">Snail Docs</span>
+            <div class="fit-nav-icons">
+              <snail-search id="fit-search" size="20"></snail-search>
+              <snail-location id="fit-location" size="20"></snail-location>
+              <snail-history id="fit-history" size="20"></snail-history>
+              <snail-bell id="fit-bell" size="20" unread label="消息通知"></snail-bell>
+              <snail-theme class="js-theme-sync" size="20" label="主题切换"></snail-theme>
+              <snail-user id="fit-user" size="20"></snail-user>
+            </div>
+          </div>
+          <div class="fit-divider"></div>
+          <div class="fit-row">
+            <div class="fit-bar-dark">
+              <span>npx snail-ui</span>
+              <snail-copy id="fit-cli-copy" bare size="18" text="npx snail-ui" label="复制命令"></snail-copy>
+              <snail-loader id="fit-loader" bare size="18"></snail-loader>
+            </div>
+            <div class="fit-bar-indigo">
+              <span>同步受阻</span>
+              <snail-stalled id="fit-stalled" bare size="18"></snail-stalled>
+            </div>
+          </div>
+        </div>
+        <div class="fit-foot">
+          <span class="fit-foot-title">导航栏与命令行工具条</span>
+          <span class="fit-foot-status" id="fit-nav-status">就绪</span>
         </div>
       </div>
-      <div class="row">
-        <div class="name"><b>进度未知</b><code>不写 value</code></div>
-        <div class="demos">
-          <snail-progress label="正在生成预览" detail="已处理 38 页"></snail-progress>
-          <snail-progress variant="spiral" label="整理中" detail="正在扫描"></snail-progress>
+
+      <div class="fit-card">
+        <div class="fit-body">
+          <div class="fit-setting-row">
+            <div class="fit-post-head">
+              <span class="fit-setting-title">以顺时针螺旋构建统一交互图标系统</span>
+              <span class="fit-setting-sub">3 分钟阅读 · Snail UI</span>
+            </div>
+            <snail-external id="fit-external" size="20" label="阅读全文"></snail-external>
+          </div>
+          <div class="fit-divider"></div>
+          <div class="fit-post-actions">
+            <div class="fit-like-pair">
+              <snail-like id="fit-like" size="20" label="点赞文章"></snail-like>
+              <span class="fit-like-count" id="fit-like-count">128</span>
+            </div>
+            <div class="fit-like-pair">
+              <snail-chat id="fit-chat" size="20" label="评论文章"></snail-chat>
+              <span class="fit-like-count" id="fit-chat-count">24</span>
+            </div>
+            <div class="fit-like-pair">
+              <snail-star id="fit-star" size="20" label="收藏文章"></snail-star>
+              <span class="fit-like-count" id="fit-star-count">56</span>
+            </div>
+            <snail-share id="fit-share" size="20" label="分享文章"></snail-share>
+          </div>
+        </div>
+        <div class="fit-foot">
+          <span class="fit-foot-title">内容互动栏</span>
+          <span class="fit-foot-status" id="fit-post-status">互动</span>
         </div>
       </div>
-      <div class="row">
-        <div class="name"><b>卡住</b><code>state="stalled"</code></div>
-        <div class="demos">
-          <snail-progress label="产品演示-final.mov" value="62" state="stalled"></snail-progress>
-          <snail-progress variant="spiral" label="同步相册" value="62" state="stalled"></snail-progress>
+
+      <div class="fit-card">
+        <div class="fit-body">
+          <div class="fit-field">
+            <span class="fit-label">账户密码</span>
+            <snail-password value="snail-2026" placeholder="输入密码" style="width:100%"></snail-password>
+          </div>
+          <div class="fit-divider"></div>
+          <div class="fit-field">
+            <span class="fit-label">二次验证码（输入 1234）</span>
+            <snail-otp id="fit-otp" code="1234" style="width:100%"></snail-otp>
+          </div>
+          <div class="fit-divider"></div>
+          <div class="fit-setting-row">
+            <div class="fit-setting-text">
+              <span class="fit-setting-title">重发冷却</span>
+              <span class="fit-setting-sub">点击图标启动 5 秒倒计时</span>
+            </div>
+            <snail-timer id="fit-timer" seconds="5" size="20" done="可重发"></snail-timer>
+          </div>
+        </div>
+        <div class="fit-foot">
+          <span class="fit-foot-title">身份验证表单</span>
+          <span class="fit-foot-status" id="fit-auth-status">待验证</span>
         </div>
       </div>
-      <div class="row">
-        <div class="name"><b>完成</b><code>state="complete"</code></div>
-        <div class="demos">
-          <snail-progress label="icons-v4.fig" state="complete"></snail-progress>
-          <snail-progress variant="spiral" label="同步相册" state="complete"></snail-progress>
+
+      <div class="fit-card">
+        <div class="fit-body">
+          <div class="fit-setting-row">
+            <div class="fit-setting-text">
+              <span class="fit-setting-title">发布到生产环境</span>
+              <span class="fit-setting-sub">确认后立即生效</span>
+            </div>
+            <snail-hold id="fit-hold" label="长按发布" done="已上线" time="1.0" style="width:164px"></snail-hold>
+          </div>
+          <div class="fit-divider"></div>
+          <div class="fit-setting-row">
+            <div class="fit-setting-text">
+              <span class="fit-setting-title">注销当前项目</span>
+              <span class="fit-setting-sub">此操作不可撤销</span>
+            </div>
+            <snail-delete id="fit-delete" label="长按注销" undo-label="恢复" hold="1.2" style="width:164px"></snail-delete>
+          </div>
+          <div class="fit-divider"></div>
+          <div class="fit-setting-row">
+            <span class="fit-setting-sub">最近一次变更 · 刚刚</span>
+            <snail-undo id="fit-undo" size="20" label="撤销上次操作"></snail-undo>
+          </div>
+        </div>
+        <div class="fit-foot">
+          <span class="fit-foot-title">高危操作与防误触</span>
+          <span class="fit-foot-status" id="fit-danger-status">就绪</span>
         </div>
       </div>
-      <div class="row">
-        <div class="name"><b>出错</b><code>state="error"</code></div>
-        <div class="demos">
-          <snail-progress label="访谈录音-03.m4a" value="38" state="error"></snail-progress>
-          <snail-progress variant="spiral" label="同步相册" value="38" state="error"></snail-progress>
+
+      <div class="fit-card">
+        <div class="fit-body">
+          <div class="fit-audio-meta">
+            <snail-play id="fit-play" size="20" label="播放雨声"></snail-play>
+            <div class="fit-audio-info">
+              <div class="fit-setting-row">
+                <span class="fit-setting-title">雨声白噪音</span>
+                <span class="fit-rate-score">03:24</span>
+              </div>
+              <div class="fit-audio-bar" id="fit-audio-bar"><span class="fit-audio-fill"></span></div>
+            </div>
+            <snail-mute id="fit-mute" size="20" label="静音切换"></snail-mute>
+          </div>
+          <div class="fit-divider"></div>
+          <div class="fit-setting-row">
+            <div class="fit-nav-icons">
+              <snail-power id="fit-power" size="20" on label="专注模式开关"></snail-power>
+              <span class="fit-nav-brand" style="margin-left:2px">专注模式</span>
+            </div>
+            <snail-music id="fit-music" size="20" label="音频开关"></snail-music>
+          </div>
+        </div>
+        <div class="fit-foot">
+          <span class="fit-foot-title">媒体播放与设备控制</span>
+          <span class="fit-foot-status" id="fit-media-status">专注开启</span>
+        </div>
+      </div>
+
+      <div class="fit-card">
+        <div class="fit-body">
+          <div class="fit-faq-stack">
+            <snail-details id="fit-faq-1" summary="支持 React / Vue 吗？" style="width:100%">
+              原生 Web Components，零依赖，在任意框架或纯 HTML 中直接写标签即可
+            </snail-details>
+            <snail-details id="fit-faq-2" summary="如何统一全站图标颜色？" style="width:100%">
+              所有组件默认继承 currentColor，也可以用 --snail-ink 等变量按区域覆写
+            </snail-details>
+          </div>
+          <div class="fit-divider"></div>
+          <div class="fit-setting-row">
+            <span class="fit-setting-sub">已浏览至列表底部</span>
+            <snail-top id="fit-top" size="20" auto-scroll label="返回顶部"></snail-top>
+          </div>
+        </div>
+        <div class="fit-foot">
+          <span class="fit-foot-title">常见问题与回顶</span>
+          <span class="fit-foot-status" id="fit-faq-status">收起</span>
+        </div>
+      </div>
+
+      <div class="fit-card">
+        <div class="fit-body">
+          <div class="fit-rate-head">
+            <span>这次体验怎么样？</span>
+            <span class="fit-rate-score" id="fit-rate-val">4/5</span>
+          </div>
+          <div class="fit-rate-stage">
+            <snail-rate id="fit-rate" value="4" name="demo-score" label="满意度评分" style="width:100%"></snail-rate>
+          </div>
+          <div class="fit-rate-foot">
+            <span class="fit-label">拖拽或方向键选择</span>
+            <button class="fit-submit-btn" type="button" id="fit-rate-submit">提交反馈</button>
+          </div>
+        </div>
+        <div class="fit-foot">
+          <span class="fit-foot-title">满意度评分表单</span>
+          <span class="fit-foot-status" id="fit-rate-status">待提交</span>
+        </div>
+      </div>
+
+      <div class="fit-card">
+        <div class="fit-body">
+          <div class="fit-scales">
+            <div class="fit-scale-item">
+              <snail-copy size="16" text="16px"></snail-copy>
+              <span>16</span>
+            </div>
+            <div class="fit-scale-item">
+              <snail-copy size="20" text="20px"></snail-copy>
+              <span>20</span>
+            </div>
+            <div class="fit-scale-item">
+              <snail-copy size="24" text="24px"></snail-copy>
+              <span>24</span>
+            </div>
+            <div class="fit-scale-item">
+              <snail-copy size="32" text="32px"></snail-copy>
+              <span>32</span>
+            </div>
+          </div>
+          <div class="fit-divider"></div>
+          <div class="fit-setting-row">
+            <span class="fit-setting-sub">只读禁用态（disabled）</span>
+            <div class="fit-nav-icons">
+              <snail-like disabled size="20"></snail-like>
+              <snail-star disabled saved size="20"></snail-star>
+              <snail-search disabled size="20"></snail-search>
+              <snail-power disabled size="20"></snail-power>
+            </div>
+          </div>
+        </div>
+        <div class="fit-foot">
+          <span class="fit-foot-title">尺寸规范与禁用态</span>
+          <span class="fit-foot-status">16 · 20 · 24 · 32</span>
         </div>
       </div>
     </div>
   </section>
+
+  <!-- 5. 快速接入 -->
+  <section class="use" id="usage">
+    <div>
+      <h2>快速接入</h2>
+      <p>引入两个零依赖脚本文件即可在任意框架或原生 HTML 中使用，采用 Shadow DOM 样式隔离，无需构建配置</p>
+    </div>
+    <div class="code-block-wrap">
+      <pre class="snippet" id="quick-snippet">&lt;script src="./snail-progress.js"&gt;&lt;/script&gt;
+&lt;script src="./snail-ui.js"&gt;&lt;/script&gt;
+
+&lt;!-- 进度条 --&gt;
+&lt;snail-progress label="assets.zip" value="45"&gt;&lt;/snail-progress&gt;
+
+&lt;!-- 图标按钮，自动继承 currentColor --&gt;
+&lt;snail-theme size="20"&gt;&lt;/snail-theme&gt;
+&lt;snail-loader size="20" loop&gt;&lt;/snail-loader&gt;
+&lt;snail-copy size="20" text="https://snail.oniontnd.com"&gt;&lt;/snail-copy&gt;
+
+&lt;!-- 表单与防误触组件 --&gt;
+&lt;snail-password value="snail-2026"&gt;&lt;/snail-password&gt;
+&lt;snail-delete hold="1.2"&gt;&lt;/snail-delete&gt;</pre>
+      <button class="copy-btn" type="button" id="copy-quick">复制</button>
+    </div>
+  </section>
+
+  <footer>
+    <span>Snail UI · 28 个原生 Web Components</span>
+    <a href="https://github.com/onion0619/snail-loader" target="_blank" rel="noopener">GitHub ↗</a>
+  </footer>
 </div>
+
+<dialog class="sheet" id="code-dialog" aria-labelledby="sheet-heading">
+  <div class="sheet-head">
+    <div class="sheet-title">
+      <h3 id="sheet-heading">主题切换</h3>
+      <code id="sheet-tag">&lt;snail-theme&gt;</code>
+    </div>
+    <button class="close-btn" type="button" id="close-dialog">关闭</button>
+  </div>
+  <div class="sheet-body">
+    <p class="sheet-desc" id="sheet-desc"></p>
+    <div class="code-block-wrap">
+      <pre class="snippet" id="sheet-code"></pre>
+      <button class="copy-btn" type="button" id="copy-sheet-code">复制</button>
+    </div>
+    <dl class="api-list" id="sheet-api"></dl>
+  </div>
+</dialog>
 
 <script>
 (() => {
+  'use strict';
   const $ = (s) => document.querySelector(s);
   $('#mark').innerHTML = SnailProgress.glyph;
+
+  function logEvent(id, text) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = text;
+    el.classList.add('flash');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('flash'), 1400);
+  }
+
+  async function copyText(text, btn) {
+    try { await navigator.clipboard.writeText(text); } catch (_) {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); ta.remove();
+    }
+    const prev = btn.textContent;
+    btn.textContent = '已复制';
+    setTimeout(() => { btn.textContent = prev; }, 1200);
+  }
+
+  $('#copy-quick').addEventListener('click', (e) => copyText($('#quick-snippet').textContent, e.currentTarget));
 
   function tabs(id, onPick) {
     const g = $(id);
@@ -213,9 +1073,40 @@
     });
     return (v) => btns().forEach((x) => x.dataset.v && x.setAttribute('aria-pressed', String(x.dataset.v === v)));
   }
-  tabs('#theme', (v) => v === 'system' ? document.documentElement.removeAttribute('data-theme') : document.documentElement.setAttribute('data-theme', v));
 
-  // 模拟上传
+  // 主题双向同步：自动 / 浅色 / 深色 tabs ↔ 所有 <snail-theme> 按钮
+  const darkMq = matchMedia('(prefers-color-scheme: dark)');
+  const effectiveDark = () => {
+    const dt = document.documentElement.getAttribute('data-theme');
+    return dt ? dt === 'dark' : darkMq.matches;
+  };
+  const syncThemeIcons = () => {
+    const isDark = effectiveDark();
+    $('#demo-theme').checked = isDark;
+    document.querySelectorAll('.js-theme-sync').forEach((el) => { el.checked = isDark; });
+  };
+  const setThemeTab = tabs('#theme', (v) => {
+    if (v === 'system') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', v);
+    syncThemeIcons();
+  });
+  const applyExplicitTheme = (dark) => {
+    const v = dark ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', v);
+    setThemeTab(v);
+    syncThemeIcons();
+    logEvent('log-theme', v);
+  };
+  $('#demo-theme').addEventListener('change', (e) => applyExplicitTheme(e.detail.dark));
+  document.querySelectorAll('.js-theme-sync').forEach((el) => {
+    el.addEventListener('change', (e) => applyExplicitTheme(e.detail.dark));
+  });
+  darkMq.addEventListener('change', () => {
+    if (!document.documentElement.getAttribute('data-theme')) syncThemeIcons();
+  });
+  syncThemeIcons();
+
+  // 模拟上传（<snail-progress>）
   const live = ['#live', '#liveSpiral', '#liveBtn'].map((s) => $(s));
   const TOTAL = 24.6;
   let net = 'normal', unknown = false, progress = 0, timer = 0, stuckTimer = 0;
@@ -272,9 +1163,389 @@
   hero.addEventListener('phasechange', readout);
   go('normal');
 
-  // GitHub 入口：蜗牛图标的壳（同样的等距螺旋：外径 7.2、2.2 圈、圈距 2.6、线宽 1.5，整体放大 1.6 倍，和首屏进度条一样）
-  // 沿地面滚开。已滚开的弧长 u 平铺成线，剩下的螺旋整体旋转平移，让 u 处的切线贴平地面、接触点落在线的尽头；
-  // 线上的“GitHub”在壳滚过之后才露出来。循环：卷着 → 滚开 → 停 → 卷回
+  // 27 个 snail-ui.js 展厅事件
+  $('#demo-password').addEventListener('toggle', (e) => logEvent('log-password', e.detail.visible ? 'visible' : 'hidden'));
+  $('#demo-delete').addEventListener('delete', () => logEvent('log-delete', 'delete'));
+  $('#demo-delete').addEventListener('undo', () => logEvent('log-delete', 'undo'));
+  $('#demo-hold').addEventListener('start', () => logEvent('log-hold', 'start'));
+  $('#demo-hold').addEventListener('cancel', () => logEvent('log-hold', 'cancel'));
+  $('#demo-hold').addEventListener('confirm', () => logEvent('log-hold', 'confirm ✓'));
+  $('#demo-rate').addEventListener('change', (e) => logEvent('log-rate', `${e.detail.value}/5`));
+  $('#demo-details').addEventListener('toggle', (e) => logEvent('log-details', e.detail.open ? 'open' : 'closed'));
+  $('#demo-copy').addEventListener('copy', () => logEvent('log-copy', 'copied ✓'));
+  $('#demo-timer').addEventListener('start', () => logEvent('log-timer', 'running'));
+  $('#demo-timer').addEventListener('pause', () => logEvent('log-timer', 'paused'));
+  $('#demo-timer').addEventListener('reset', () => logEvent('log-timer', 'reset'));
+  $('#demo-timer').addEventListener('done', () => logEvent('log-timer', 'done ✓'));
+  $('#demo-otp').addEventListener('accept', () => logEvent('log-otp', 'accept ✓'));
+  $('#demo-otp').addEventListener('reject', () => logEvent('log-otp', 'reject'));
+  $('#demo-loader').addEventListener('change', (e) => logEvent('log-loader', e.detail.finished ? 'done ✓' : 'loop'));
+  $('#demo-stalled').addEventListener('change', (e) => logEvent('log-stalled', e.detail.stalled ? 'stalled' : 'ok ✓'));
+  $('#demo-bell').addEventListener('change', (e) => logEvent('log-bell', e.detail.unread ? 'unread' : 'read'));
+  $('#demo-mute').addEventListener('change', (e) => logEvent('log-mute', e.detail.muted ? 'muted' : 'sound'));
+  $('#demo-like').addEventListener('change', (e) => logEvent('log-like', e.detail.liked ? 'liked ♥' : 'unlike'));
+  $('#demo-top').addEventListener('top', () => logEvent('log-top', 'top ↑'));
+  $('#demo-search').addEventListener('search', () => logEvent('log-search', 'search'));
+  $('#demo-share').addEventListener('share', () => logEvent('log-share', 'shared ✓'));
+  $('#demo-play').addEventListener('change', (e) => logEvent('log-play', e.detail.playing ? 'playing' : 'paused'));
+  $('#demo-power').addEventListener('change', (e) => logEvent('log-power', e.detail.on ? 'on' : 'off'));
+  $('#demo-history').addEventListener('history', () => logEvent('log-history', 'history'));
+  $('#demo-user').addEventListener('user', () => logEvent('log-user', 'profile'));
+  $('#demo-location').addEventListener('locate', () => logEvent('log-location', 'located ✓'));
+  $('#demo-undo').addEventListener('undo', () => logEvent('log-undo', 'undo ↩'));
+  $('#demo-external').addEventListener('open', () => logEvent('log-external', 'open ↗'));
+  $('#demo-star').addEventListener('change', (e) => logEvent('log-star', e.detail.saved ? 'starred ★' : 'unstar'));
+  $('#demo-chat').addEventListener('chat', () => logEvent('log-chat', 'chat'));
+  $('#demo-music').addEventListener('change', (e) => logEvent('log-music', e.detail.playing ? 'playing ♪' : 'paused'));
+
+  // 场景示例状态联动
+  const setStatus = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+  $('#fit-search').addEventListener('search', () => setStatus('fit-nav-status', '搜索中…'));
+  $('#fit-location').addEventListener('locate', () => setStatus('fit-nav-status', '已定位 ✓'));
+  $('#fit-history').addEventListener('history', () => setStatus('fit-nav-status', '历史记录'));
+  $('#fit-bell').addEventListener('change', (e) => setStatus('fit-nav-status', e.detail.unread ? '有新通知' : '已全部已读'));
+  $('#fit-user').addEventListener('user', () => setStatus('fit-nav-status', '个人中心'));
+  $('#fit-cli-copy').addEventListener('copy', () => setStatus('fit-nav-status', '已复制命令 ✓'));
+  $('#fit-loader').addEventListener('change', (e) => setStatus('fit-nav-status', e.detail.finished ? '加载完成 ✓' : '加载中…'));
+  $('#fit-stalled').addEventListener('change', (e) => setStatus('fit-nav-status', e.detail.stalled ? '同步受阻' : '已恢复 ✓'));
+
+  $('#fit-external').addEventListener('open', () => setStatus('fit-post-status', '打开外链 ↗'));
+  $('#fit-like').addEventListener('change', (e) => {
+    $('#fit-like-count').textContent = String(e.detail.liked ? 129 : 128);
+    setStatus('fit-post-status', e.detail.liked ? '已点赞 ♥' : '取消点赞');
+  });
+  $('#fit-chat').addEventListener('chat', () => setStatus('fit-post-status', '打开评论'));
+  $('#fit-star').addEventListener('change', (e) => {
+    $('#fit-star-count').textContent = String(e.detail.saved ? 57 : 56);
+    setStatus('fit-post-status', e.detail.saved ? '已收藏 ★' : '取消收藏');
+  });
+  $('#fit-share').addEventListener('share', () => setStatus('fit-post-status', '已分享 ✓'));
+
+  $('#fit-otp').addEventListener('accept', () => setStatus('fit-auth-status', '验证通过 ✓'));
+  $('#fit-otp').addEventListener('reject', () => setStatus('fit-auth-status', '验证码错误'));
+  $('#fit-timer').addEventListener('start', () => setStatus('fit-auth-status', '冷却中…'));
+  $('#fit-timer').addEventListener('pause', () => setStatus('fit-auth-status', '已暂停'));
+  $('#fit-timer').addEventListener('reset', () => setStatus('fit-auth-status', '待验证'));
+  $('#fit-timer').addEventListener('done', () => setStatus('fit-auth-status', '可重发 ✓'));
+
+  $('#fit-hold').addEventListener('confirm', () => setStatus('fit-danger-status', '已上线 ✓'));
+  $('#fit-delete').addEventListener('delete', () => setStatus('fit-danger-status', '已注销'));
+  $('#fit-delete').addEventListener('undo', () => setStatus('fit-danger-status', '已恢复'));
+  $('#fit-undo').addEventListener('undo', () => setStatus('fit-danger-status', '已撤销 ↩'));
+
+  $('#fit-play').addEventListener('change', (e) => {
+    $('#fit-audio-bar').classList.toggle('is-playing', e.detail.playing);
+    setStatus('fit-media-status', e.detail.playing ? '播放雨声' : '已暂停');
+  });
+  $('#fit-mute').addEventListener('change', (e) => {
+    $('#fit-audio-bar').classList.toggle('is-muted', e.detail.muted);
+    setStatus('fit-media-status', e.detail.muted ? '已静音' : '已取消静音');
+  });
+  $('#fit-power').addEventListener('change', (e) => setStatus('fit-media-status', e.detail.on ? '专注开启' : '专注关闭'));
+  $('#fit-music').addEventListener('change', (e) => setStatus('fit-media-status', e.detail.playing ? '播放音乐 ♪' : '音乐暂停'));
+
+  const syncFaqStatus = () => {
+    const anyOpen = $('#fit-faq-1').open || $('#fit-faq-2').open;
+    setStatus('fit-faq-status', anyOpen ? '展开阅读' : '收起');
+  };
+  $('#fit-faq-1').addEventListener('toggle', syncFaqStatus);
+  $('#fit-faq-2').addEventListener('toggle', syncFaqStatus);
+  $('#fit-top').addEventListener('top', () => setStatus('fit-faq-status', '已回到顶部 ↑'));
+
+  $('#fit-rate').addEventListener('change', (e) => {
+    $('#fit-rate-val').textContent = `${e.detail.value}/5`;
+    setStatus('fit-rate-status', `已选 ${e.detail.value}/5`);
+  });
+  $('#fit-rate-submit').addEventListener('click', (e) => {
+    const btn = e.currentTarget;
+    const prev = btn.textContent;
+    btn.textContent = '已收到 ✓';
+    setStatus('fit-rate-status', '已提交 ✓');
+    clearTimeout(btn._t);
+    btn._t = setTimeout(() => { btn.textContent = prev; }, 1400);
+  });
+
+  // 组件文档弹窗（无句号）
+  const DOCS = {
+    progress: {
+      title: '进度条',
+      tag: '<snail-progress>',
+      desc: '原生 Web Component 进度指示组件，提供线型与螺旋两种形态，完整覆盖进行中、进度未知、卡住、完成与出错五种状态，内置 role="progressbar" 读屏语义',
+      code: `<snail-progress label="brand-assets.zip" value="45"></snail-progress>\n<snail-progress variant="spiral" size="24" compact></snail-progress>`,
+      attrs: 'variant (line|spiral), value, max, state, label, detail, stall-after, size, compact, motion',
+      events: 'retry, phasechange',
+      methods: 'el.value = 72 | null; el.state = "complete"',
+    },
+    theme: {
+      title: '主题切换',
+      tag: '<snail-theme>',
+      desc: '无底框图标按钮（默认 24px / 40×40 透明热区），浅色模式呈现展开态蜗牛图标，深色模式收敛为闭壳顺时针螺旋，自动继承 currentColor，支持 size、bare 与 disabled',
+      code: `<snail-theme size="20"></snail-theme>\n<snail-theme bare size="18"></snail-theme>`,
+      attrs: 'checked, label, size (sm|md|lg|px), bare, disabled',
+      events: 'change ({ detail: { dark } })',
+      methods: 'el.checked = true | false',
+    },
+    password: {
+      title: '密码输入框',
+      tag: '<snail-password>',
+      desc: '可切换明密文状态的密码输入组件，两种状态下均可直接编辑，切换时螺旋自右向左展开并保留左侧 1.65 圈主壳，支持 width: 100%、disabled 与原生表单提交',
+      code: `<snail-password name="password" value="snail-2026" style="width:100%"></snail-password>`,
+      attrs: 'placeholder, value, maxlength, name, disabled',
+      events: 'toggle ({ detail: { visible } }), input',
+      methods: 'toggle()',
+    },
+    delete: {
+      title: '长按删除',
+      tag: '<snail-delete>',
+      desc: '防误触危险操作按钮，按住后左侧螺旋沿基线展开并从另一端重卷为警示红螺旋，完成后切换为可撤销状态',
+      code: `<snail-delete label="长按删除" undo-label="撤销" hold="1.4"></snail-delete>`,
+      attrs: 'label, undo-label, hold, disabled',
+      events: 'delete, undo',
+      methods: 'reset()',
+    },
+    hold: {
+      title: '长按确认',
+      tag: '<snail-hold>',
+      desc: '防误触确认按钮，按住期间以波浪步态推进并实时显示完成百分比，提前松手自动回退，完成后呈现成功绿动效',
+      code: `<snail-hold label="长按确认" done="已确认" time="1.15"></snail-hold>`,
+      attrs: 'label, done, time, disabled',
+      events: 'start, cancel, confirm',
+      methods: 'reset()',
+    },
+    rate: {
+      title: '评分',
+      tag: '<snail-rate>',
+      desc: '五档离散评分组件，采用极简圆点轨道配合形态随分值演进的螺旋滑块（1 分闭壳，5 分舒展高亮），支持键盘导航、width: 100% 与原生表单提交',
+      code: `<snail-rate name="score" value="3" label="满意度"></snail-rate>`,
+      attrs: 'value (1–5), label, name, disabled',
+      events: 'change ({ detail: { value } })',
+      methods: 'el.value = 5',
+    },
+    details: {
+      title: '折叠面板',
+      tag: '<snail-details>',
+      desc: '内容折叠容器，右侧搭载完整 2.2 圈螺旋指示器，展开时沿固定基线自左向右舒展为简洁短横线，收起时平滑复原',
+      code: `<snail-details summary="设计语言说明">\n  收起时保持饱满螺旋，展开时平滑延展为短横线\n</snail-details>`,
+      attrs: 'summary, open, disabled',
+      events: 'toggle ({ detail: { open } })',
+      methods: 'el.open = true | false',
+    },
+    copy: {
+      title: '复制',
+      tag: '<snail-copy>',
+      desc: '斜叠双蜗牛轮廓图标按钮，通过透明遮罩保持层叠辨识度，触发复制后弹出成功态副本并同步 aria-live 读屏提示',
+      code: `<snail-copy size="20" text="https://snail.oniontnd.com"></snail-copy>\n<snail-copy bare size="18" text="npm i snail-ui"></snail-copy>`,
+      attrs: 'text, label, done, size (sm|md|lg|px), bare, disabled',
+      events: 'copy ({ detail: { text } })',
+      methods: 'copy()',
+    },
+    timer: {
+      title: '倒计时器',
+      tag: '<snail-timer>',
+      desc: '开放式螺旋盘香倒计时组件（默认 5 秒），启动后沿外圈向圆心递减，支持暂停、继续、重置与后台自动暂停帧循环',
+      code: `<snail-timer seconds="5" done="时间到"></snail-timer>`,
+      attrs: 'seconds, done, size (sm|md|lg|px), disabled',
+      events: 'start, pause, reset, done',
+      methods: 'start(), pause(), reset()',
+    },
+    otp: {
+      title: '验证码输入框',
+      tag: '<snail-otp>',
+      desc: '连续基线四位一次性验证码输入组件，输满后数字依次卷入螺旋并居中校验，通过后展开高亮成功态，错误则警示抖动并还原输入',
+      code: `<snail-otp name="otp" code="1234"></snail-otp>`,
+      attrs: 'code, name, disabled',
+      events: 'input, complete, accept, reject',
+      methods: 'accept(), reject(), clear()',
+    },
+    loader: {
+      title: '加载指示',
+      tag: '<snail-loader>',
+      desc: '无底框闭壳螺旋进度指示器，以 24% 弧段沿淡轨循环旋转；设置 loop 属性时自动循环演示「加载 → 成功绿展开并演变为 ✓ → 收回」，点击也可手动切换完成态',
+      code: `<snail-loader size="20"></snail-loader>\n<snail-loader size="20" loop></snail-loader>`,
+      attrs: 'finished, loop, size (sm|md|lg|px), bare, disabled',
+      events: 'change ({ detail: { finished } })',
+      methods: 'start(), finish()',
+    },
+    stalled: {
+      title: '阻塞重试',
+      tag: '<snail-stalled>',
+      desc: '异常阻塞状态指示按钮，演示「正常加载 → 减速转红并抖动提醒 → 回退重试」周期（后台标签页自动暂停），点击可触发重试并切换为恢复态',
+      code: `<snail-stalled size="20"></snail-stalled>`,
+      attrs: 'recovered, size (sm|md|lg|px), bare, disabled',
+      events: 'change ({ detail: { stalled } })',
+      methods: 'stall(), recover()',
+    },
+    bell: {
+      title: '消息通知',
+      tag: '<snail-bell>',
+      desc: '双触角顶端配置状态指示点，未读态显示实心红点并周期轻晃提示，已读态切换为空心描边圆点，状态对比清晰',
+      code: `<snail-bell size="20" unread></snail-bell>`,
+      attrs: 'unread, label, size (sm|md|lg|px), bare, disabled',
+      events: 'change ({ detail: { unread } })',
+      methods: 'el.unread = true | false',
+    },
+    mute: {
+      title: '静音切换',
+      tag: '<snail-mute>',
+      desc: '耳蜗螺旋音频状态按钮，发声态右侧呈现轻柔呼吸声波，静音态螺旋居中并叠加透明遮罩斜线，适配浅色、深色及品牌色背景',
+      code: `<snail-mute size="20"></snail-mute>\n<snail-mute muted bare size="18"></snail-mute>`,
+      attrs: 'muted, label, size (sm|md|lg|px), bare, disabled',
+      events: 'change ({ detail: { muted } })',
+      methods: 'el.muted = true | false',
+    },
+    like: {
+      title: '点赞',
+      tag: '<snail-like>',
+      desc: '以蜗牛触角底部为心尖构筑的爱心图标按钮，未激活为空心描边，激活时填充珊瑚红（--snail-like）并伴随轻量粒子扩散反馈',
+      code: `<snail-like size="20"></snail-like>`,
+      attrs: 'liked, label, size (sm|md|lg|px), bare, disabled',
+      events: 'change ({ detail: { liked } })',
+      methods: 'el.liked = true | false',
+    },
+    top: {
+      title: '返回顶部',
+      tag: '<snail-top>',
+      desc: '颈部一体化向上延展为箭头形态的回顶按钮，点击执行垂直位移反馈，配置 auto-scroll 属性可同步触发页面平滑滚动回顶',
+      code: `<snail-top size="20" auto-scroll></snail-top>`,
+      attrs: 'label, auto-scroll, size (sm|md|lg|px), bare, disabled',
+      events: 'top',
+      methods: '—',
+    },
+    search: {
+      title: '搜索',
+      tag: '<snail-search>',
+      desc: '由顺时针螺旋镜圈与切线手柄构成的检索图标按钮，点击触发扫描微动效并派发 search 事件',
+      code: `<snail-search size="20"></snail-search>`,
+      attrs: 'label, size (sm|md|lg|px), bare, disabled',
+      events: 'search',
+      methods: '—',
+    },
+    share: {
+      title: '分享',
+      tag: '<snail-share>',
+      desc: '以顺时针螺旋作为中心枢纽、向外延展双镂空节点的分享图标按钮，点击时节点呈成功态涟漪填充反馈',
+      code: `<snail-share size="20"></snail-share>`,
+      attrs: 'label, size (sm|md|lg|px), bare, disabled',
+      events: 'share',
+      methods: '—',
+    },
+    play: {
+      title: '播放控制',
+      tag: '<snail-play>',
+      desc: '开放式顺时针旋环内嵌播放与暂停图标切换，播放态外环保持平稳慢速旋转，支持 disabled 状态暂停动画',
+      code: `<snail-play size="20"></snail-play>`,
+      attrs: 'playing, label, size (sm|md|lg|px), bare, disabled',
+      events: 'change ({ detail: { playing } })',
+      methods: 'el.playing = true | false',
+    },
+    power: {
+      title: '电源开关',
+      tag: '<snail-power>',
+      desc: '开放顺时针旋环与 12 点钟对称竖杠构成的电源开关按钮，点击执行脉冲缩放反馈并切换成功绿开启态',
+      code: `<snail-power size="20" on></snail-power>`,
+      attrs: 'on, label, size (sm|md|lg|px), bare, disabled',
+      events: 'change ({ detail: { on } })',
+      methods: 'el.on = true | false',
+    },
+    history: {
+      title: '历史记录',
+      tag: '<snail-history>',
+      desc: '开放顺时针螺旋回溯表盘图标按钮，点击执行逆时针快速回转动画并派发 history 事件',
+      code: `<snail-history size="20"></snail-history>`,
+      attrs: 'label, size (sm|md|lg|px), bare, disabled',
+      events: 'history',
+      methods: '—',
+    },
+    user: {
+      title: '账户',
+      tag: '<snail-user>',
+      desc: '顺时针螺旋头像与弧形双肩构成的账户入口按钮，悬停轻抬，点击呈现克制的纵向确认动效并派发 user 事件',
+      code: `<snail-user size="20"></snail-user>`,
+      attrs: 'label, size (sm|md|lg|px), bare, disabled',
+      events: 'user',
+      methods: '—',
+    },
+    location: {
+      title: '定位',
+      tag: '<snail-location>',
+      desc: '单笔对称水滴坐标针，右侧肩部切线旋入顺时针螺旋，悬停轻抬，点击执行落针弹跳并闪亮成功绿',
+      code: `<snail-location size="20"></snail-location>`,
+      attrs: 'label, size (sm|md|lg|px), bare, disabled',
+      events: 'locate',
+      methods: '—',
+    },
+    undo: {
+      title: '撤销',
+      tag: '<snail-undo>',
+      desc: '螺旋外圈向左上方延展形成回退箭头 ↩，点击触发逆时针弹性回卷动效并派发 undo 事件',
+      code: `<snail-undo size="20"></snail-undo>`,
+      attrs: 'label, size (sm|md|lg|px), bare, disabled',
+      events: 'undo',
+      methods: '—',
+    },
+    external: {
+      title: '外部链接',
+      tag: '<snail-external>',
+      desc: '蜗牛颈部以 45° 向上延展为外链箭头 ↗，点击执行斜向发射回位动效并派发 open 事件',
+      code: `<snail-external size="20"></snail-external>`,
+      attrs: 'label, size (sm|md|lg|px), bare, disabled',
+      events: 'open',
+      methods: '—',
+    },
+    star: {
+      title: '收藏',
+      tag: '<snail-star>',
+      desc: '与点赞图标同源的五角星收藏按钮，未收藏为空心描边，已收藏填充琥珀金（--snail-star）并伴随轻量扩散反馈',
+      code: `<snail-star size="20" saved></snail-star>`,
+      attrs: 'saved, label, size (sm|md|lg|px), bare, disabled',
+      events: 'change ({ detail: { saved } })',
+      methods: 'el.saved = true | false',
+    },
+    chat: {
+      title: '评论',
+      tag: '<snail-chat>',
+      desc: '单笔圆润对话气泡配左下短弧尾尖，右侧边缘切线旋入顺时针螺旋，点击触发弹性缩放与成功绿反馈',
+      code: `<snail-chat size="20"></snail-chat>`,
+      attrs: 'label, size (sm|md|lg|px), bare, disabled',
+      events: 'chat',
+      methods: '—',
+    },
+    music: {
+      title: '音频开关',
+      tag: '<snail-music>',
+      desc: '螺旋音头与八分音符旗尾构成的音频开关按钮，悬停轻倾，播放态高亮成功绿并保持舒缓律动摆幅',
+      code: `<snail-music size="20" playing></snail-music>`,
+      attrs: 'playing, label, size (sm|md|lg|px), bare, disabled',
+      events: 'change ({ detail: { playing } })',
+      methods: 'el.playing = true | false',
+    },
+  };
+
+  const dialog = $('#code-dialog');
+  document.querySelectorAll('.code-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const doc = DOCS[btn.dataset.code];
+      if (!doc) return;
+      $('#sheet-heading').textContent = doc.title;
+      $('#sheet-tag').textContent = doc.tag;
+      $('#sheet-desc').textContent = doc.desc;
+      $('#sheet-code').textContent = doc.code;
+      $('#sheet-api').innerHTML = `
+        <div class="api-row"><dt>属性</dt><dd>${doc.attrs}</dd></div>
+        <div class="api-row"><dt>事件</dt><dd>${doc.events}</dd></div>
+        <div class="api-row"><dt>方法</dt><dd>${doc.methods}</dd></div>
+      `;
+      dialog.showModal();
+    });
+  });
+  $('#close-dialog').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  $('#copy-sheet-code').addEventListener('click', (e) => copyText($('#sheet-code').textContent, e.currentTarget));
+
+  // GitHub 入口：等距螺旋壳沿地面滚开带出链接，停一会儿再卷回
   (() => {
     const a = $('.repo'), svg = a.querySelector('.coil'), path = svg.querySelector('path'), text = a.querySelector('.repo-title');
     const S = 1.6, R = 7.2 * S, TURNS = 2.2, PITCH = 2.6 * S, SW = 1.5 * S, N = 400;
@@ -305,7 +1576,6 @@
         d += `L${f2(cx + c * dx - s * dy)} ${f2(GY - (s * dx + c * dy))}`;
       }
       path.setAttribute('d', d);
-      // 文字只露出到壳的左边缘再往左一点，不和壳叠在一起
       const shown = u - Math.hypot(px, py) - SW - 3;
       text.style.clipPath = `inset(-2px ${f2(Math.min(text.offsetWidth + 2, Math.max(0, text.offsetWidth - shown)))}px -2px -2px)`;
     }
@@ -328,7 +1598,6 @@
       if (reduce.matches) { u = LEN; draw(u); return; }
       raf = requestAnimationFrame(frame);
     }
-    // 鼠标移上去或键盘聚焦时，滚开并停住；离开后从“停”继续，再卷回去
     const on = () => { hold = true; };
     const off = () => { if (!hold) return; hold = false; ph = 2; t = 0; };
     a.addEventListener('pointerenter', on); a.addEventListener('pointerleave', off);
@@ -336,7 +1605,6 @@
     reduce.addEventListener('change', start);
     draw(0); start();
   })();
-
 })();
 </script>
 </body>

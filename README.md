@@ -1,8 +1,6 @@
-# 蜗牛进度条 snail-progress
+# Snail UI — 蜗牛组件库
 
-一根线、一个螺旋、两根触角，身后的线是走过的进度
-
-网络卡住时，蜗牛收起触角，壳上的螺旋转起来；走完了，它从线的尽头爬出去
+以顺时针螺旋为核心图形的零依赖原生 Web Components 组件库，现包含 **28 个组件**：`snail-progress.js`（进度条）与 `snail-ui.js`（20 个图标按钮 + 7 个交互组件）
 
 在线演示：https://snail.oniontnd.com/
 
@@ -11,24 +9,19 @@
   <img alt="蜗牛进度条演示页首屏：大标题、GitHub 入口、正在上传的进度条" src="docs/screenshots/readme-hero-light.png">
 </picture>
 
-- 原生 Web Component，单个 js 文件，没有任何依赖
-- 五种状态：进行中、进度未知、卡住（自动判定）、完成、出错（带重试）
-- 跟随页面的浅色 / 深色，跟随系统的减少动态设置
-- 读屏支持：`role="progressbar"`，进度未知时去掉 `aria-valuenow`，状态变化会播报
+- 原生 Web Components，Shadow DOM 隔离，没有任何依赖
+- 跟随页面的浅色 / 深色主题与系统的减少动态设置
+- 继承 `currentColor`，全系图标统一 `viewBox="0 0 32 20"`、`1.7px` 描边与无底框热区
 
-## 五种状态
+## 进度条（`snail-progress.js`）
 
 <img alt="五种状态：进行中、进度未知、卡住、完成、出错，每种都有长条和小号两种样子" src="docs/screenshots/readme-states-light.png">
-
-## 一行引入
 
 ```html
 <script src="https://cdn.jsdelivr.net/gh/onion0619/snail-loader@0.3.10/snail-progress.js"></script>
 ```
 
-也可以下载 [`snail-progress.js`](snail-progress.js) 放进自己的网站，再用 `<script src="snail-progress.js"></script>` 引入
-
-## 用法
+也可以直接引入本仓库的 [`snail-progress.js`](snail-progress.js) 与 [`example.html`](example.html) 最小示例
 
 ```html
 <!-- 长条：标题 brand-assets.zip，进度 45% -->
@@ -37,18 +30,6 @@
 <!-- 小号：只有一只 24px 宽的蜗牛，不带文字，可以放进按钮 -->
 <snail-progress variant="spiral" size="24" compact></snail-progress>
 ```
-
-```js
-const p = document.querySelector('snail-progress');
-p.value = 72;          // 进行中，蜗牛爬到 72%
-p.value = null;        // 进度未知
-p.state = 'error';     // 出错；也可以是 stalled 卡住、complete 完成
-p.addEventListener('retry', startUpload);   // 用户点“重试”时要做的事
-```
-
-可以直接打开 [`example.html`](example.html) 看一个能跑的最小例子
-
-## 属性
 
 | 属性 | 说明 |
 | --- | --- |
@@ -64,9 +45,55 @@ p.addEventListener('retry', startUpload);   // 用户点“重试”时要做的
 
 事件：`retry`（点了重试）、`phasechange`（状态变化）
 
+## 图标与交互组件（`snail-ui.js`）
+
+```html
+<script src="./snail-ui.js"></script>
+
+<snail-theme size="20"></snail-theme>
+<snail-loader size="20" loop></snail-loader>
+<snail-copy bare size="18" text="https://snail.oniontnd.com"></snail-copy>
+<snail-password value="snail-2026"></snail-password>
+```
+
+- **`size`**：支持 `sm` (`18px`)、`md` (`24px`)、`lg` (`32px`) 或任意数值/CSS 长度
+- **`bare`**：移除按钮内边距，便于零冲突嵌入现有 `<button>` 或行内文本
+- **`disabled` 与原生 `<form>`**：全部 27 个组件支持 `disabled`；`<snail-password>`、`<snail-otp>`、`<snail-rate>` 实现 `formAssociated`（`ElementInternals`）
+- **后台省电**：`<snail-loader loop>`、`<snail-bell>`、`<snail-stalled>`、`<snail-timer>` 监听 `visibilitychange`，页面切入后台时自动暂停帧循环
+
+| 标签 | 名称 | 形态与说明 |
+| --- | --- | --- |
+| `<snail-like>` | 点赞 | 无底框图标按钮（`size`/`bare`）：触角底部构筑爱心，激活填充珊瑚红并伴随扩散动效 |
+| `<snail-chat>` | 评论 | 无底框图标按钮（`size`/`bare`）：单笔圆润气泡短弧尾尖，右侧切线内旋 |
+| `<snail-star>` | 收藏 | 无底框图标按钮（`size`/`bare`）：同源五角星构图，激活填充琥珀金并伴随扩散动效 |
+| `<snail-share>` | 分享 | 无底框图标按钮（`size`/`bare`）：螺旋枢纽引出双镂空节点，点击呈成功态涟漪填充 |
+| `<snail-theme>` | 主题切换 | 无底框图标按钮（`size`/`bare`）：浅色展开态 ↔ 深色闭壳纯螺旋 |
+| `<snail-bell>` | 消息通知 | 无底框图标按钮（`size`/`bare`）：双触角顶端状态点，未读实心红，已读空心描边 |
+| `<snail-loader>` | 加载指示 | 无底框图标按钮（`size`/`bare`/`loop`）：24% 弧段旋转，完成态展开演变为 `✓`；`loop` 自动循环演示 |
+| `<snail-stalled>` | 阻塞重试 | 无底框图标按钮（`size`/`bare`）：减速转红阻塞并抖动提醒，点击触发重试恢复 |
+| `<snail-play>` | 播放控制 | 无底框图标按钮（`size`/`bare`）：开放顺时针旋环内嵌播放/暂停切换 |
+| `<snail-mute>` | 静音切换 | 无底框图标按钮（`size`/`bare`）：耳蜗螺旋配呼吸声波，静音态叠加透明遮罩斜线 |
+| `<snail-music>` | 音频开关 | 无底框图标按钮（`size`/`bare`）：螺旋音头与八分音符旗尾，播放态高亮并保持舒缓律动 |
+| `<snail-power>` | 电源开关 | 无底框图标按钮（`size`/`bare`）：开放顺时针旋环配 12 点钟竖杠，开启态高亮成功绿 |
+| `<snail-search>` | 搜索 | 无底框图标按钮（`size`/`bare`）：顺时针螺旋镜圈延伸手柄，点击触发扫描微动效 |
+| `<snail-location>` | 定位 | 无底框图标按钮（`size`/`bare`）：单笔对称水滴坐标针 + 切线内旋，点击落针弹跳反馈 |
+| `<snail-history>` | 历史记录 | 无底框图标按钮（`size`/`bare`）：开放螺旋回溯表盘，点击执行逆时针快转 |
+| `<snail-user>` | 账户 | 无底框图标按钮（`size`/`bare`）：顺时针螺旋头像与弧形双肩 |
+| `<snail-copy>` | 复制 | 无底框图标按钮（`size`/`bare`）：斜叠双蜗牛轮廓 + `aria-live` 提示 |
+| `<snail-undo>` | 撤销 | 无底框图标按钮（`size`/`bare`）：螺旋外圈延展 `↩` 箭头，点击弹性回卷 |
+| `<snail-external>` | 外部链接 | 无底框图标按钮（`size`/`bare`）：颈部 `45°` 延展为 `↗`，点击斜向发射回位 |
+| `<snail-top>` | 返回顶部 | 无底框图标按钮（`size`/`bare`）：颈部向上延展为箭头，支持 `auto-scroll` 平滑回顶 |
+| `<snail-password>` | 密码输入框 | 可切换明密文的密码输入组件，支持 `width: 100%` / `name` / `disabled` |
+| `<snail-otp>` | 验证码输入框 | 连续基线四位一次性验证码组件，输满卷入居中校验，支持 `width: 100%` / `name` / `disabled` |
+| `<snail-hold>` | 长按确认 | `42px` 防误触确认按钮，波浪步态推进并实时显示百分比，支持 `disabled` |
+| `<snail-delete>` | 长按删除 | `42px` 防误触删除按钮，沿基线展开重卷为警示红螺旋并支持撤销 |
+| `<snail-rate>` | 评分 | 五档离散圆点评分组件，滑块形态随分值演进，支持键盘导航与原生表单提交 |
+| `<snail-details>` | 折叠面板 | `42px` 折叠容器配 2.2 圈螺旋指示器，展开沿基线舒展为短横线 |
+| `<snail-timer>` | 倒计时器 | 开放式螺旋盘香倒计时组件（默认 5 秒），支持暂停、继续、重置与后台自动降频 |
+
 ## 浏览器
 
-用到了 CSS `light-dark()`，需要 Chrome 123+、Safari 17.5+、Firefox 120+ 这一代较新的浏览器；目前只在 Chrome 里完整测过
+用到了 CSS `light-dark()`，需要 Chrome 123+、Safari 17.5+、Firefox 120+ 这一代较新的浏览器
 
 ## 许可证
 
