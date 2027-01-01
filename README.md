@@ -6,7 +6,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/readme-hero-dark.png">
-  <img alt="蜗牛进度条演示页首屏：大标题、GitHub 入口、正在上传的进度条" src="docs/screenshots/readme-hero-light.png">
+  <img alt="Snail UI 蜗牛组件库演示页首屏：顶栏主题切换、标题、GitHub 入口与实时进度条" src="docs/screenshots/readme-hero-light.png">
 </picture>
 
 - 原生 Web Components，Shadow DOM 隔离，没有任何依赖
@@ -47,18 +47,26 @@
 
 ## 图标与交互组件（`snail-ui.js`）
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/readme-icons-dark.png">
+  <img alt="Snail UI 20 个图标按钮与 7 个交互组件总览" src="docs/screenshots/readme-icons-light.png">
+</picture>
+
 ```html
-<script src="./snail-ui.js"></script>
+<!-- CDN（或直接引入本仓库的 snail-ui.js） -->
+<script src="https://cdn.jsdelivr.net/gh/onion0619/snail-loader@main/snail-ui.js"></script>
 
 <snail-theme size="20"></snail-theme>
 <snail-loader size="20" loop></snail-loader>
 <snail-copy bare size="18" text="https://snail.oniontnd.com"></snail-copy>
+<snail-external bare size="18" href="https://github.com/onion0619/snail-loader"></snail-external>
 <snail-password value="snail-2026"></snail-password>
 ```
 
 - **`size`**：支持 `sm` (`18px`)、`md` (`24px`)、`lg` (`32px`) 或任意数值/CSS 长度
-- **`bare`**：移除按钮内边距，便于零冲突嵌入现有 `<button>` 或行内文本
+- **`bare`**：移除按钮内边距，便于零冲突嵌入现有 `<button>`、链接或行内文本；配合 `aria-hidden="true"` / `inert` 作为装饰图标时自动禁用指针事件与 `tabindex`，避免重复聚焦
 - **`disabled` 与原生 `<form>`**：全部 27 个组件支持 `disabled`；`<snail-password>`、`<snail-otp>`、`<snail-rate>` 实现 `formAssociated`（`ElementInternals`）
+- **品牌字形工具**：提供 `SnailUI.renderBrandGlyph(el, width)`，可输出与全系图标描边（`1.7px`）和比例完全一致的静态蜗牛标识
 - **后台省电**：`<snail-loader loop>`、`<snail-bell>`、`<snail-stalled>`、`<snail-timer>` 监听 `visibilitychange`，页面切入后台时自动暂停帧循环
 
 | 标签 | 名称 | 形态与说明 |
@@ -81,7 +89,7 @@
 | `<snail-user>` | 账户 | 无底框图标按钮（`size`/`bare`）：顺时针螺旋头像与弧形双肩 |
 | `<snail-copy>` | 复制 | 无底框图标按钮（`size`/`bare`）：斜叠双蜗牛轮廓 + `aria-live` 提示 |
 | `<snail-undo>` | 撤销 | 无底框图标按钮（`size`/`bare`）：螺旋外圈延展 `↩` 箭头，点击弹性回卷 |
-| `<snail-external>` | 外部链接 | 无底框图标按钮（`size`/`bare`）：颈部 `45°` 延展为 `↗`，点击斜向发射回位 |
+| `<snail-external>` | 外部链接 | 无底框图标按钮（`size`/`bare`/`href`/`target`）：颈部 `45°` 延展为 `↗`，支持原生跳转、可取消的 `open` 事件与 `launch()` 动效 |
 | `<snail-top>` | 返回顶部 | 无底框图标按钮（`size`/`bare`）：颈部向上延展为箭头，支持 `auto-scroll` 平滑回顶 |
 | `<snail-password>` | 密码输入框 | 可切换明密文的密码输入组件，支持 `width: 100%` / `name` / `disabled` |
 | `<snail-otp>` | 验证码输入框 | 连续基线四位一次性验证码组件，输满卷入居中校验，支持 `width: 100%` / `name` / `disabled` |
@@ -90,6 +98,13 @@
 | `<snail-rate>` | 评分 | 五档离散圆点评分组件，滑块形态随分值演进，支持键盘导航与原生表单提交 |
 | `<snail-details>` | 折叠面板 | `42px` 折叠容器配 2.2 圈螺旋指示器，展开沿基线舒展为短横线 |
 | `<snail-timer>` | 倒计时器 | 开放式螺旋盘香倒计时组件（默认 5 秒），支持暂停、继续、重置与后台自动降频 |
+
+## 仓库结构
+
+- [`snail-progress.js`](snail-progress.js)：进度条组件（`<snail-progress>`，`line` / `spiral` 两种形态）
+- [`snail-ui.js`](snail-ui.js)：20 个图标按钮与 7 个交互组件（含 `SnailUI.renderBrandGlyph`）
+- [`index.html`](index.html)：Snail UI 统一组件库官网与实时演示页（无构建步骤）
+- [`example.html`](example.html)：开箱即用的最小示例页
 
 ## 浏览器
 

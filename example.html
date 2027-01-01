@@ -3,14 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>蜗牛进度条 示例</title>
+<title>Snail UI 最小示例</title>
 <style>
-  body { margin: 0; padding: 48px 16px; font: 14px/1.6 system-ui, -apple-system, "PingFang SC", sans-serif; }
+  body { margin: 0; padding: 48px 16px; font: 14px/1.6 system-ui, -apple-system, "PingFang SC", sans-serif; color: #111114; background: #fafafa; }
   main { max-width: 560px; margin: 0 auto; display: grid; gap: 40px; }
+  .toolbar { display: flex; align-items: center; gap: 12px; padding-top: 20px; border-top: 1px solid rgb(17 17 20 / .1); }
   button { font: inherit; padding: 6px 14px; cursor: pointer; }
 </style>
-<!-- 1 引入组件：snail-progress.js 和这个页面放在同一个文件夹 -->
+<!-- 1 引入组件：snail-progress.js、snail-ui.js 和这个页面放在同一个文件夹 -->
 <script src="snail-progress.js"></script>
+<script src="snail-ui.js"></script>
 </head>
 <body>
 <main>
@@ -21,6 +23,14 @@
   <snail-progress id="mini" variant="spiral" size="24" compact value="0"></snail-progress>
 
   <div><button id="start" type="button">模拟上传</button></div>
+
+  <!-- 4 图标组件示例：统一尺寸、零依赖、继承 currentColor -->
+  <div class="toolbar">
+    <snail-theme id="theme" size="20"></snail-theme>
+    <snail-copy size="20" text="https://snail.oniontnd.com"></snail-copy>
+    <snail-loader size="20" loop></snail-loader>
+    <snail-external size="20" href="https://github.com/onion0619/snail-loader"></snail-external>
+  </div>
 </main>
 
 <script>

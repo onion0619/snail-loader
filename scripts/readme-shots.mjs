@@ -1,4 +1,4 @@
-// README 用的高清截图（2 倍像素）：首屏浅色 / 深色、五种状态
+// README 用的高清截图（2 倍像素）：首屏浅色 / 深色、图标与交互组件浅色 / 深色、五种状态
 // 用法：node scripts/readme-shots.mjs   （输出到 docs/screenshots/readme-*.png）
 import { spawn } from 'node:child_process';
 import { writeFileSync, mkdtempSync } from 'node:fs';
@@ -58,11 +58,12 @@ for (const scheme of ['light', 'dark']) {
   // 进度线上的反光是流动的，静态图里会像线断了一截：拍照前把它停在起点（线外）
   await evalJs(`document.querySelectorAll('snail-progress').forEach((el) => el.shadowRoot.getAnimations().filter((a) => a.animationName === 'glint').forEach((a) => { a.pause(); a.currentTime = 0; }))`);
   await sleep(100);
-  await shot(`readme-hero-${scheme}`, null, '.live', 0, 40);
+  await shot(`readme-hero-${scheme}`, null, '.live', 0, 14);
+  await shot(`readme-icons-${scheme}`, '#icons', '#widgets', 28, 28);
 }
 // 五种状态
 await open('light'); await sleep(2500);
-await shot('readme-states-light', 'section[aria-labelledby="states-h"]', '.rows', 40, 8);
+await shot('readme-states-light', '.states-wrap', '.rows', 24, 16);
 
 console.log('errors:', errors.length ? errors : 'none');
 chrome.kill(); process.exit(0);
