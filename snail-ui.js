@@ -289,6 +289,7 @@
 }
 :host([hidden]){display:none}
 :host([disabled]){opacity:0.42;pointer-events:none;cursor:not-allowed}
+:host([aria-hidden="true"]),:host([inert]){pointer-events:none}
 *,*::before,*::after{box-sizing:border-box}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 button:focus-visible,input:focus-visible,[role="slider"]:focus-visible{
@@ -313,12 +314,15 @@ svg.snail{display:block;overflow:visible;color:inherit}
 
   function syncDisabled(el, ...controls) {
     const off = el.hasAttribute('disabled');
+    const decorative = el.getAttribute('aria-hidden') === 'true' || el.hasAttribute('inert');
     if (off) el.setAttribute('aria-disabled', 'true');
     else el.removeAttribute('aria-disabled');
     controls.forEach((c) => {
       if (!c) return;
       if ('disabled' in c && c.tagName !== 'DIV') c.disabled = off;
-      else c.setAttribute('tabindex', off ? '-1' : '0');
+      if (decorative) c.setAttribute('tabindex', '-1');
+      else if (off) c.setAttribute('tabindex', '-1');
+      else c.setAttribute('tabindex', '0');
     });
   }
 
@@ -340,7 +344,7 @@ svg.snail{display:block;overflow:visible;color:inherit}
   }
 
   function renderBrandGlyph(container, width = 30) {
-    container.innerHTML = RIG_SVG('snail', 1.75);
+    container.innerHTML = RIG_SVG('snail', 1.7);
     const svg = container.querySelector('svg');
     svg.style.width = `${width}px`;
     svg.style.height = `${f2(width * 0.625)}px`;
@@ -3726,8 +3730,8 @@ input{
   <svg class="snail top-svg" viewBox="0 0 32 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
     <g class="launch-g">
       <g class="top-shell-g"><path class="top-shell" d="${SHELL_OPEN_D}" stroke-width="1.7"/></g>
-      <path class="top-stem" d="M4.3 18H20.2C23.8 18 26.2 15.6 26.2 12.0V3.4" stroke-width="1.7"/>
-      <path class="top-head" d="M22.8 6.6L26.2 3.0L29.6 6.6" stroke-width="1.7"/>
+      <path class="top-stem" d="M4.3 18H20.2C23.6 18 26.0 15.6 26.0 12.2V4.8" stroke-width="1.7"/>
+      <path class="top-head" d="M23.0 7.6L26.0 4.4L29.0 7.6" stroke-width="1.7"/>
     </g>
   </svg>
 </button>`;
@@ -4374,7 +4378,7 @@ input{
   // 24. <snail-external> — 外部链接图标按钮（颈部 45° 延展成 ↗）
   // ═══════════════════════════════════════════════════════════
   define('snail-external', class SnailExternal extends HTMLElement {
-    static get observedAttributes() { return ['label', 'size', 'bare', 'disabled']; }
+    static get observedAttributes() { return ['label', 'size', 'bare', 'disabled', 'href', 'target']; }
 
     constructor() {
       super();
@@ -4393,8 +4397,8 @@ input{
   <svg class="snail icon-svg" viewBox="0 0 32 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
     <g class="ext-launch">
       <g class="ext-shell"><path d="${SHELL_OPEN_D}" stroke-width="1.7"/></g>
-      <path d="M4.3 18H19.4C22.2 18 23.6 16.4 24.8 14.4L29.6 6.2" stroke-width="1.7"/>
-      <path class="ext-head" d="M24.6 6.2H29.6V11.2" stroke-width="1.7"/>
+      <path d="M4.3 18H19.4C22.2 18 23.6 16.4 24.8 14.2L29.2 5.0" stroke-width="1.7"/>
+      <path class="ext-head" d="M24.4 5.0H29.2V9.8" stroke-width="1.7"/>
     </g>
   </svg>
 </button>`;
@@ -4405,8 +4409,15 @@ input{
       this._tick = this._tick.bind(this);
       this._btn.addEventListener('click', () => {
         if (this.disabled) return;
-        this.dispatchEvent(new CustomEvent('open', { bubbles: true, composed: true }));
+        const href = this.getAttribute('href');
+        const ev = new CustomEvent('open', { bubbles: true, composed: true, cancelable: true, detail: { href } });
+        this.dispatchEvent(ev);
         this.launch();
+        if (href && !ev.defaultPrevented) {
+          const target = this.getAttribute('target') || '_blank';
+          if (target === '_self') window.location.assign(href);
+          else window.open(href, target, 'noopener,noreferrer');
+        }
       });
     }
 

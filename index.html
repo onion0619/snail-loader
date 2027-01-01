@@ -68,7 +68,7 @@
     gap: 12px 24px; flex-wrap: wrap; padding-top: 32px;
   }
   .mark { display: inline-flex; align-items: center; gap: 10px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; }
-  .mark svg { width: 32px; height: 20px; display: block; color: var(--fg); }
+  .mark svg { display: block; color: var(--fg); }
   .mark .ghost { display: none; }
   .opts { display: flex; align-items: center; gap: 14px 20px; flex-wrap: wrap; }
   .nav-links { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
@@ -303,7 +303,6 @@
     font-size: 12.5px; color: var(--muted);
   }
   footer a { color: var(--fg); text-decoration: none; }
-  .footer-right { display: inline-flex; align-items: center; gap: 14px; }
   .footer-link { display: inline-flex; align-items: center; gap: 6px; color: var(--fg); text-decoration: none; }
   .footer-link snail-external { transition: transform 200ms var(--ease-out); }
   .footer-link:hover snail-external { transform: translate(1.5px, -1.5px); }
@@ -1005,13 +1004,10 @@
 
   <footer>
     <span>Snail UI · 28 个原生 Web Components</span>
-    <div class="footer-right">
-      <a class="footer-link" id="footer-github" href="https://github.com/onion0619/snail-loader" target="_blank" rel="noopener">
-        <span>GitHub</span>
-        <snail-external bare size="16" inert aria-hidden="true"></snail-external>
-      </a>
-      <snail-top size="18" auto-scroll label="返回顶部"></snail-top>
-    </div>
+    <a class="footer-link" id="footer-github" href="https://github.com/onion0619/snail-loader" target="_blank" rel="noopener">
+      <span>GitHub</span>
+      <snail-external bare size="18" inert aria-hidden="true"></snail-external>
+    </a>
   </footer>
 </div>
 
@@ -1037,7 +1033,7 @@
 (() => {
   'use strict';
   const $ = (s) => document.querySelector(s);
-  $('#mark').innerHTML = SnailProgress.glyph;
+  SnailUI.renderBrandGlyph($('#mark'), 26.67);
 
   function logEvent(id, text) {
     const el = document.getElementById(id);
@@ -1471,11 +1467,11 @@
     external: {
       title: '外部链接',
       tag: '<snail-external>',
-      desc: '蜗牛颈部以 45° 向上延展为外链箭头 ↗，点击执行斜向发射回位动效并派发 open 事件',
-      code: `<snail-external size="20"></snail-external>`,
-      attrs: 'label, size (sm|md|lg|px), bare, disabled',
-      events: 'open',
-      methods: '—',
+      desc: '蜗牛颈部以 45° 向上延展为外链箭头 ↗，点击执行斜向发射回位动效并派发 open 事件，支持直接配置 href / target 跳转',
+      code: `<snail-external size="20" href="https://github.com/onion0619/snail-loader"></snail-external>`,
+      attrs: 'href, target, label, size (sm|md|lg|px), bare, disabled',
+      events: 'open ({ detail: { href } })',
+      methods: 'launch()',
     },
     star: {
       title: '收藏',
