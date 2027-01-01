@@ -77,7 +77,6 @@
     transition: color 150ms ease; white-space: nowrap;
   }
   .nav-links a:hover { color: var(--fg); }
-  .theme-group { display: inline-flex; align-items: center; gap: 8px; }
 
   /* 文字按钮组 */
   .tabs { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
@@ -287,19 +286,16 @@
   .use p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.7; }
   .code-block-wrap { position: relative; min-width: 0; }
   pre.snippet {
-    margin: 0; padding: 18px 20px; background: var(--surface);
+    margin: 0; padding: 18px 52px 18px 20px; background: var(--surface);
     border-radius: 12px; font: 12.5px/1.75 var(--mono); color: var(--fg); overflow-x: auto;
     transition: background-color 420ms var(--ease-out);
   }
-  .copy-btn {
-    flex: none; white-space: nowrap;
-    font: 12px/1 var(--sans); font-weight: 500; color: var(--fg);
-    background: var(--bg); border: 0; border-radius: 999px;
-    padding: 6px 12px; cursor: pointer;
-    transition: transform 140ms var(--ease-out), background-color 300ms ease;
+  .code-block-wrap .snippet-copy {
+    position: absolute; top: 8px; right: 8px;
+    color: var(--muted); background: var(--surface); border-radius: 9px;
+    transition: color 150ms ease, background-color 420ms var(--ease-out);
   }
-  .copy-btn:active { transform: scale(0.94); }
-  .code-block-wrap .copy-btn { position: absolute; top: 10px; right: 10px; padding: 5px 11px; }
+  .code-block-wrap .snippet-copy:hover { color: var(--fg); }
 
   footer {
     display: flex; align-items: center; justify-content: space-between; gap: 16px;
@@ -307,6 +303,10 @@
     font-size: 12.5px; color: var(--muted);
   }
   footer a { color: var(--fg); text-decoration: none; }
+  .footer-right { display: inline-flex; align-items: center; gap: 14px; }
+  .footer-link { display: inline-flex; align-items: center; gap: 6px; color: var(--fg); text-decoration: none; }
+  .footer-link snail-external { transition: transform 200ms var(--ease-out); }
+  .footer-link:hover snail-external { transform: translate(1.5px, -1.5px); }
 
   /* Code Modal (<dialog>) */
   dialog.sheet {
@@ -331,7 +331,7 @@
   .close-btn:hover { color: var(--fg); }
   .sheet-body { padding: 12px 24px 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .sheet-desc { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.7; overflow-wrap: break-word; }
-  .sheet-body .code-block-wrap pre.snippet { max-width: 100%; padding: 42px 16px 16px; }
+  .sheet-body .code-block-wrap pre.snippet { max-width: 100%; padding: 18px 48px 18px 16px; }
   .api-list { margin: 0; display: grid; gap: 10px; padding-top: 6px; }
   .api-row { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; font-size: 13px; }
   .api-row dt { color: var(--muted); }
@@ -357,7 +357,7 @@
     .icon-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 12px; }
     .sheet-head { padding: 18px 18px 8px; }
     .sheet-body { padding: 10px 18px 20px; }
-    .code-block-wrap pre.snippet { font-size: 11px; padding: 40px 12px 14px; }
+    .code-block-wrap pre.snippet { font-size: 11px; padding: 14px 44px 14px 12px; }
   }
 </style>
 <script src="snail-progress.js"></script>
@@ -374,14 +374,7 @@
         <a href="#widgets">交互组件</a>
         <a href="#scenes">场景示例</a>
       </nav>
-      <div class="theme-group">
-        <snail-theme class="js-theme-sync" size="18" label="主题切换"></snail-theme>
-        <div class="tabs" role="group" aria-label="主题" id="theme">
-          <button type="button" id="theme-system" data-v="system" aria-pressed="true">自动</button>
-          <button type="button" id="theme-light" data-v="light" aria-pressed="false">浅色</button>
-          <button type="button" id="theme-dark" data-v="dark" aria-pressed="false">深色</button>
-        </div>
-      </div>
+      <snail-theme class="js-theme-sync" id="header-theme" size="20" label="切换浅色或深色主题"></snail-theme>
     </div>
   </header>
 
@@ -1006,13 +999,19 @@
 &lt;!-- 表单与防误触组件 --&gt;
 &lt;snail-password value="snail-2026"&gt;&lt;/snail-password&gt;
 &lt;snail-delete hold="1.2"&gt;&lt;/snail-delete&gt;</pre>
-      <button class="copy-btn" type="button" id="copy-quick">复制</button>
+      <snail-copy class="snippet-copy" id="copy-quick" size="18" label="复制接入代码"></snail-copy>
     </div>
   </section>
 
   <footer>
     <span>Snail UI · 28 个原生 Web Components</span>
-    <a href="https://github.com/onion0619/snail-loader" target="_blank" rel="noopener">GitHub ↗</a>
+    <div class="footer-right">
+      <a class="footer-link" id="footer-github" href="https://github.com/onion0619/snail-loader" target="_blank" rel="noopener">
+        <span>GitHub</span>
+        <snail-external bare size="16" inert aria-hidden="true"></snail-external>
+      </a>
+      <snail-top size="18" auto-scroll label="返回顶部"></snail-top>
+    </div>
   </footer>
 </div>
 
@@ -1028,7 +1027,7 @@
     <p class="sheet-desc" id="sheet-desc"></p>
     <div class="code-block-wrap">
       <pre class="snippet" id="sheet-code"></pre>
-      <button class="copy-btn" type="button" id="copy-sheet-code">复制</button>
+      <snail-copy class="snippet-copy" id="copy-sheet-code" size="18" label="复制示例代码"></snail-copy>
     </div>
     <dl class="api-list" id="sheet-api"></dl>
   </div>
@@ -1049,18 +1048,7 @@
     el._t = setTimeout(() => el.classList.remove('flash'), 1400);
   }
 
-  async function copyText(text, btn) {
-    try { await navigator.clipboard.writeText(text); } catch (_) {
-      const ta = document.createElement('textarea');
-      ta.value = text; document.body.appendChild(ta); ta.select();
-      document.execCommand('copy'); ta.remove();
-    }
-    const prev = btn.textContent;
-    btn.textContent = '已复制';
-    setTimeout(() => { btn.textContent = prev; }, 1200);
-  }
-
-  $('#copy-quick').addEventListener('click', (e) => copyText($('#quick-snippet').textContent, e.currentTarget));
+  $('#copy-quick').setAttribute('text', $('#quick-snippet').textContent);
 
   function tabs(id, onPick) {
     const g = $(id);
@@ -1074,7 +1062,7 @@
     return (v) => btns().forEach((x) => x.dataset.v && x.setAttribute('aria-pressed', String(x.dataset.v === v)));
   }
 
-  // 主题双向同步：自动 / 浅色 / 深色 tabs ↔ 所有 <snail-theme> 按钮
+  // 主题双向同步：所有 <snail-theme> 按钮联动浅色 / 深色主题
   const darkMq = matchMedia('(prefers-color-scheme: dark)');
   const effectiveDark = () => {
     const dt = document.documentElement.getAttribute('data-theme');
@@ -1085,15 +1073,9 @@
     $('#demo-theme').checked = isDark;
     document.querySelectorAll('.js-theme-sync').forEach((el) => { el.checked = isDark; });
   };
-  const setThemeTab = tabs('#theme', (v) => {
-    if (v === 'system') document.documentElement.removeAttribute('data-theme');
-    else document.documentElement.setAttribute('data-theme', v);
-    syncThemeIcons();
-  });
   const applyExplicitTheme = (dark) => {
     const v = dark ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', v);
-    setThemeTab(v);
     syncThemeIcons();
     logEvent('log-theme', v);
   };
@@ -1533,6 +1515,7 @@
       $('#sheet-tag').textContent = doc.tag;
       $('#sheet-desc').textContent = doc.desc;
       $('#sheet-code').textContent = doc.code;
+      $('#copy-sheet-code').setAttribute('text', doc.code);
       $('#sheet-api').innerHTML = `
         <div class="api-row"><dt>属性</dt><dd>${doc.attrs}</dd></div>
         <div class="api-row"><dt>事件</dt><dd>${doc.events}</dd></div>
@@ -1543,7 +1526,7 @@
   });
   $('#close-dialog').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
-  $('#copy-sheet-code').addEventListener('click', (e) => copyText($('#sheet-code').textContent, e.currentTarget));
+  $('#footer-github').addEventListener('click', () => $('#footer-github snail-external').launch());
 
   // GitHub 入口：等距螺旋壳沿地面滚开带出链接，停一会儿再卷回
   (() => {

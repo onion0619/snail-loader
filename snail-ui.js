@@ -4406,11 +4406,14 @@ input{
       this._btn.addEventListener('click', () => {
         if (this.disabled) return;
         this.dispatchEvent(new CustomEvent('open', { bubbles: true, composed: true }));
-        if (!REDUCED_MQ().matches) {
-          this._start = performance.now();
-          if (!this._raf) this._raf = requestAnimationFrame(this._tick);
-        }
+        this.launch();
       });
+    }
+
+    launch() {
+      if (REDUCED_MQ().matches) return;
+      this._start = performance.now();
+      if (!this._raf) this._raf = requestAnimationFrame(this._tick);
     }
 
     connectedCallback() { syncSizeVar(this); syncDisabled(this, this._btn); this._syncLabel(); }
